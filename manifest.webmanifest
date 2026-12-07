@@ -1,0 +1,12 @@
+{
+  "name": "Trias Balambiana",
+  "short_name": "Trias",
+  "description": "Jeu de cartes façon Triple Triad : exploration, collection et duels.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#D9C9AE",
+  "theme_color": "#1E3A5F",
+  "icons": [{ "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

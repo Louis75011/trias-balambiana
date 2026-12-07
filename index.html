@@ -3,8 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TRIAS BALAMBIANA : Ordo Semina — Académie & Triple Triad</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>TRIAS BALAMBIANA : Ordo Semina - Académie & Triple Triad</title>
+    <meta name="description" content="Jeu de cartes à collectionner façon Triple Triad : 100 cartes illustrées, 14 salles, 30 duellistes, niveaux I à X. Solo ou à deux.">
+    <meta name="theme-color" content="#1E3A5F">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/tailwind.css">
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -108,6 +112,8 @@
         }
         .anim-banner { animation: bannerSlide 1.5s forwards; }
 
+        .pad-focus { outline: 4px solid #f59e0b !important; outline-offset: 2px; }
+
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #E5DAC3; }
         ::-webkit-scrollbar-thumb { background: #B8934A; border-radius: 99px; }
@@ -141,7 +147,7 @@
                 <button id="btn-nav-explore" class="btn-gold px-2.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">
                     🏛️ Académie
                 </button>
-                <button id="btn-open-cards-drawer" class="btn-royal px-2.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1 shadow" title="Ouvrir mes 70 cartes et mon deck [C]">
+                <button id="btn-open-cards-drawer" class="btn-royal px-2.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1 shadow" title="Ouvrir mes cartes et mon deck [C]">
                     <span>🃏 Mes Cartes</span>
                     <span id="badge-deck-ready" class="px-1.5 py-0.2 rounded-full bg-amber-300 text-slate-950 font-mono-num text-[10px] font-black">5/5</span>
                 </button>
@@ -154,7 +160,7 @@
                     <span id="badge-flex-rules" class="hidden px-1.5 py-0.2 rounded-full bg-emerald-300 text-slate-950 text-[9px] font-black">SOUPLES</span>
                 </button>
                 <button id="btn-open-map" class="btn-royal px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer">
-                    🗺️ 11 Lieux
+                    🗺️ Carte
                 </button>
                 <button id="btn-open-shop" class="btn-royal px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer">
                     🏪 Mercatus
@@ -172,6 +178,7 @@
                 <button id="btn-open-settings" class="px-2.5 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-bold shadow cursor-pointer">
                     ⚙️ Réglages
                 </button>
+                <button id="btn-header-fullscreen" class="px-2.5 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-bold shadow cursor-pointer" title="Plein écran [F]" aria-label="Plein écran">⛶</button>
             </div>
         </header>
 
@@ -202,6 +209,7 @@
                     <button id="btn-title-settings" class="px-3 py-1 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-bold cursor-pointer">
                         ⚙️ Réglages & Touches
                     </button>
+                    <button id="btn-title-fullscreen" class="px-3 py-1 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-bold cursor-pointer" title="Plein écran [F]">⛶ Plein écran</button>
                 </div>
 
                 <div class="w-20 h-20 mx-auto mb-3 rounded-full bg-gradient-to-b from-[#E8BE63] to-[#9E7121] p-1 shadow-xl">
@@ -218,7 +226,7 @@
                     TRIAS BALAMBIANA
                 </h1>
                 <p class="text-sm text-stone-700 max-w-2xl mx-auto mb-7 leading-relaxed">
-                    Explorez les <strong>11 salles reliées</strong> de l'Académie gréco-latine jusqu'au <em>Sanctuarium Temporis</em>, affrontez les <strong>22 duellistes gradués (Niveaux I à X)</strong> et collectionnez les <strong>70 cartes illustrées sur mesure</strong> (Bogomil, Avis Dido, Pampa, Invocations, Boss et Héros).
+                    Explorez les <strong><span data-zone-total>14</span> salles reliées</strong> de l'Académie gréco-latine jusqu'au <em>Sanctuarium Temporis</em>, affrontez les <strong><span data-npc-total>30</span> duellistes gradués (Niveaux I à X)</strong> et collectionnez les <strong><span data-card-total>100</span> cartes illustrées sur mesure</strong> (Bogomil, Avis Dido, Pampa, Invocations, Boss et Héros).
                 </p>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 max-w-3xl mx-auto mb-7">
@@ -240,7 +248,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left text-xs marble-card-box p-4 rounded-2xl">
                     <div>
-                        <span class="font-bold text-[#1E3A5F] block mb-0.5">🎨 70 Illustrations SVG Uniques</span>
+                        <span class="font-bold text-[#1E3A5F] block mb-0.5">🎨 <span data-card-total>100</span> Illustrations SVG Uniques</span>
                         <span class="text-stone-600">Bogomil, Avis Dido, Cactus Cursor, Tonberry, Invocations et Héros équipés de leurs armes.</span>
                     </div>
                     <div>
@@ -252,6 +260,7 @@
                         <span class="text-stone-600">Paquets scellés, cartes à l'unité, revente de doublons et cristal de sauvegarde.</span>
                     </div>
                 </div>
+                <p class="mt-4 text-[10px] text-stone-500">Hommage amateur non officiel, gratuit, sans lien avec Square Enix • <span id="app-version"></span></p>
             </section>
 
             <!-- ================================================================= -->
@@ -305,6 +314,7 @@
                                 <button id="npc-modal-rules-btn" class="px-3 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-950 text-xs font-bold cursor-pointer">
                                     📜 Règles Souples
                                 </button>
+                                <button id="npc-modal-lesson" class="hidden px-3 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-xs font-bold cursor-pointer">📚 Apprendre</button>
                                 <div class="flex gap-2">
                                     <button id="npc-modal-close" class="px-4 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold cursor-pointer">
                                         Fermer [Échap]
@@ -478,7 +488,7 @@
                 <div class="flex items-center justify-between mb-2">
                     <span class="text-xs font-bold text-stone-700">Cartes Disponibles :</span>
                     <select id="deckprep-filter-lvl" class="bg-white border border-stone-300 rounded-lg px-2.5 py-1 text-xs font-semibold text-stone-800 outline-none">
-                        <option value="all">Tous les niveaux (I – X)</option>
+                        <option value="all">Tous les niveaux (I - X)</option>
                         <option value="1">Niveau I</option>
                         <option value="2">Niveau II</option>
                         <option value="3">Niveau III</option>
@@ -561,8 +571,8 @@
                 </div>
 
                 <!-- Modale Fin de Duel & Tribut -->
-                <div id="duel-end-modal" class="hidden absolute inset-0 bg-stone-900/75 backdrop-blur-sm rounded-2xl flex items-center justify-center p-4 z-40">
-                    <div class="w-full max-w-xl marble-panel rounded-3xl p-6 text-center shadow-2xl">
+                <div id="duel-end-modal" class="hidden fixed inset-0 bg-stone-900/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+                    <div class="w-full max-w-xl max-h-full overflow-y-auto marble-panel rounded-3xl p-6 text-center shadow-2xl">
                         <span id="duel-end-badge" class="inline-block px-3 py-1 rounded-full bg-amber-100 border border-[#C5A059] text-amber-950 text-xs font-extrabold mb-2">
                             FIN DU DUEL
                         </span>
@@ -594,53 +604,48 @@
                 </button>
             </div>
 
-            <!-- Bloc 1 : Règles Souples Personnalisables & Lois de la Salle -->
+            <!-- Bloc 1 : Règles Souples par salle -->
             <div class="marble-card-box rounded-2xl p-4 mb-4">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <div>
-                        <h3 class="font-roman text-base font-black text-[#1E3A5F]">1. Lois de la Salle Actuelle & Mode « Règles Souples »</h3>
-                        <p class="text-xs text-stone-600">
-                            Salle actuelle : <strong id="rules-current-zone-name" class="text-[#1E3A5F]">Forum Centrale</strong> — Lois locales : <strong id="rules-current-zone-laws" class="text-amber-800">Ouvert</strong>.
-                            Activez les <em>Règles Souples</em> pour composer votre propre ensemble de règles (apprises ou libres) avant tout duel !
-                        </p>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <label class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-100 border border-emerald-500 text-emerald-950 text-xs font-extrabold cursor-pointer">
-                            <input id="chk-flexible-rules" type="checkbox" class="w-4 h-4 accent-emerald-700">
-                            Activer Règles Souples
-                        </label>
-                        <button id="btn-reset-zone-rules" class="px-3 py-1.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold cursor-pointer">
-                            Réinitialiser aux lois locales
-                        </button>
-                    </div>
+                <h3 class="font-roman text-base font-black text-[#1E3A5F]">1. Règles Souples : les lois de chaque salle</h3>
+                <p class="text-xs text-stone-600 mb-3">
+                    Salle choisie : <strong id="rules-current-zone-name" class="text-[#1E3A5F]"></strong> - lois en vigueur : <strong id="rules-current-zone-laws" class="text-amber-800"></strong>.
+                    Cochez ou décochez : le réglage reste attaché à la salle. Une règle 🔒 s'apprend auprès d'un duelliste qui la pratique (bouton « Apprendre » du dialogue).
+                </p>
+                <div class="flex flex-wrap items-center gap-3 mb-3 text-xs font-bold text-stone-800">
+                    <label class="flex items-center gap-2">Salle
+                        <select id="rules-zone-select" class="bg-white border border-stone-300 rounded-lg px-2 py-1 text-xs font-bold outline-none"></select>
+                    </label>
+                    <label class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-100 border border-emerald-500 text-emerald-950 cursor-pointer">
+                        <input id="chk-keep-npc" type="checkbox" class="w-4 h-4 accent-emerald-700">
+                        Les adversaires gardent leurs règles favorites
+                    </label>
                 </div>
-
-                <!-- Cases à cocher des règles & sélecteur d'échange -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-xs">
                     <label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-stone-300 font-bold text-stone-800 cursor-pointer">
-                        <input type="checkbox" data-flexrule="open" class="flex-rule-chk w-4 h-4 accent-[#1E3A5F]"> Ouvert (Cartes visibles)
+                        <input type="checkbox" data-flexrule="open" class="flex-rule-chk w-4 h-4 accent-[#1E3A5F]"> <span>Ouvert (cartes visibles)</span><span data-lock="open" class="hidden ml-auto" title="Pas encore apprise">🔒</span>
                     </label>
                     <label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-stone-300 font-bold text-stone-800 cursor-pointer">
-                        <input type="checkbox" data-flexrule="same" class="flex-rule-chk w-4 h-4 accent-[#1E3A5F]"> Identique (Same)
+                        <input type="checkbox" data-flexrule="same" class="flex-rule-chk w-4 h-4 accent-[#1E3A5F]"> <span>Identique (Same)</span><span data-lock="same" class="hidden ml-auto" title="Pas encore apprise">🔒</span>
                     </label>
                     <label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-stone-300 font-bold text-stone-800 cursor-pointer">
-                        <input type="checkbox" data-flexrule="plus" class="flex-rule-chk w-4 h-4 accent-[#1E3A5F]"> Plus
+                        <input type="checkbox" data-flexrule="plus" class="flex-rule-chk w-4 h-4 accent-[#1E3A5F]"> <span>Plus</span><span data-lock="plus" class="hidden ml-auto" title="Pas encore apprise">🔒</span>
                     </label>
                     <label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-stone-300 font-bold text-stone-800 cursor-pointer">
-                        <input type="checkbox" data-flexrule="samewall" class="flex-rule-chk w-4 h-4 accent-[#1E3A5F]"> Muraille (Same Wall)
+                        <input type="checkbox" data-flexrule="samewall" class="flex-rule-chk w-4 h-4 accent-[#1E3A5F]"> <span>Muraille (Same Wall)</span><span data-lock="samewall" class="hidden ml-auto" title="Pas encore apprise">🔒</span>
                     </label>
                     <label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-stone-300 font-bold text-stone-800 cursor-pointer">
-                        <input type="checkbox" data-flexrule="elemental" class="flex-rule-chk w-4 h-4 accent-[#1E3A5F]"> Élémentaire (+1 / -1)
+                        <input type="checkbox" data-flexrule="elemental" class="flex-rule-chk w-4 h-4 accent-[#1E3A5F]"> <span>Élémentaire (+1 / -1)</span><span data-lock="elemental" class="hidden ml-auto" title="Pas encore apprise">🔒</span>
                     </label>
                     <label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-stone-300 font-bold text-stone-800 cursor-pointer">
-                        <input type="checkbox" data-flexrule="suddendeath" class="flex-rule-chk w-4 h-4 accent-[#1E3A5F]"> Mort Subite
+                        <input type="checkbox" data-flexrule="suddendeath" class="flex-rule-chk w-4 h-4 accent-[#1E3A5F]"> <span>Mort Subite</span><span data-lock="suddendeath" class="hidden ml-auto" title="Pas encore apprise">🔒</span>
                     </label>
                     <label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-stone-300 font-bold text-stone-800 cursor-pointer">
-                        <input type="checkbox" data-flexrule="random" class="flex-rule-chk w-4 h-4 accent-[#1E3A5F]"> Aléatoire (5 cartes auto)
+                        <input type="checkbox" data-flexrule="random" class="flex-rule-chk w-4 h-4 accent-[#1E3A5F]"> <span>Aléatoire (main tirée)</span><span data-lock="random" class="hidden ml-auto" title="Pas encore apprise">🔒</span>
                     </label>
                     <div class="flex items-center gap-1.5 p-2 rounded-xl bg-amber-50 border border-[#C5A059] font-bold text-amber-950">
                         <span>Tribut :</span>
                         <select id="select-flex-trade" class="bg-white border border-stone-300 rounded px-1.5 py-0.5 text-xs font-bold outline-none flex-1">
+                            <option value="none">Amical (aucun)</option>
                             <option value="one">Une</option>
                             <option value="diff">Différence</option>
                             <option value="direct">Directe</option>
@@ -648,13 +653,18 @@
                         </select>
                     </div>
                 </div>
+                <div class="flex flex-wrap gap-2">
+                    <button id="btn-rules-all-zones" class="btn-royal px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Appliquer à toutes les salles</button>
+                    <button id="btn-reset-zone-rules" class="px-3 py-1.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold cursor-pointer">Lois d'origine de cette salle</button>
+                    <button id="btn-reset-all-rules" class="px-3 py-1.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold cursor-pointer">Tout remettre d'origine</button>
+                </div>
             </div>
 
             <!-- Bloc 2 : Encyclopédie Complète en Une Section -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs mb-4">
                 <div class="marble-card-box p-3.5 rounded-2xl space-y-1.5">
                     <h4 class="font-roman font-black text-sm text-[#1E3A5F]">2. Règles de Base & Captures</h4>
-                    <p><strong>Principe :</strong> Plateau 3×3. Chaque carte a 4 chiffres (Haut, Droite, Bas, Gauche, de 1 à A=10). Si votre chiffre est strictement supérieur au chiffre adjacent de la carte adverse, vous la capturez.</p>
+                    <p><strong>Principe :</strong> Plateau 3×3. Chacun joue 5 cartes à tour de rôle ; chaque carte a 4 chiffres (Haut, Droite, Bas, Gauche, de 1 à A=10). Au 9e coup, le plus grand nombre de cartes à sa couleur (plateau et main) l'emporte. Si votre chiffre est strictement supérieur au chiffre adjacent de la carte adverse, vous la capturez.</p>
                     <p><strong>Ouvert :</strong> Les 5 cartes de la main de l'adversaire sont visibles face découverte.</p>
                     <p><strong>Élémentaire :</strong> Des icônes d'élément apparaissent sur certaines cases. Même élément = <strong>+1</strong> aux 4 côtés ; élément différent = <strong>-1</strong>.</p>
                 </div>
@@ -671,8 +681,14 @@
                     <h4 class="font-roman font-black text-sm text-emerald-900">4. Fin de Match & Règles d'Échange</h4>
                     <p><strong>Mort Subite :</strong> En cas d'égalité (5-5), une nouvelle manche démarre aussitôt avec les cartes capturées par chacun.</p>
                     <p><strong>Aléatoire :</strong> Vos 5 cartes de combat sont tirées au hasard dans votre album.</p>
-                    <p><strong>Tribut (Une / Différence / Directe / Totale) :</strong> <em>Une</em> = 1 carte au choix ; <em>Différence</em> = autant de cartes que l'écart de score ; <em>Directe</em> = chaque joueur garde les cartes de sa couleur ; <em>Totale</em> = les 5 cartes adverses !</p>
+                    <p><strong>Tribut (Une / Différence / Directe / Totale) :</strong> <em>Une</em> = 1 carte au choix ; <em>Différence</em> = autant de cartes que l'écart de score ; <em>Directe</em> = chaque joueur garde les cartes de sa couleur ; <em>Totale</em> = les 5 cartes adverses ! <em>Amical</em> = rien ne change de main.</p>
+                    <p><strong>À savoir :</strong> Identique et Plus comparent les chiffres imprimés, sans le bonus élémentaire.</p>
                 </div>
+            </div>
+
+            <div class="marble-card-box p-3.5 rounded-2xl mb-4 text-xs">
+                <h4 class="font-roman font-black text-sm text-[#1E3A5F] mb-1">Le parcours, du Niveau I au Niveau X</h4>
+                <p>Dortoirs et Forum, puis Taberna, Bibliotheca, Campus et Arena. Une première victoire ouvre le <strong>Portique</strong> (Plaine), qui mène au Havre des Pêcheurs, à l'Hortus Galbadiae, à la Caverna Ignis et au Sanctuarium. Huit duellistes battus ouvrent une <strong>porte dérobée</strong> à la Bibliotheca. L'Impératrice vaincue ouvre la <strong>Statio Selenes</strong>.</p>
             </div>
 
             <!-- Bloc 3 : Tableau des Lois par Salle & Règles Favorites des Personnages -->
@@ -692,7 +708,7 @@
                 <div>
                     <span class="text-[10px] font-bold uppercase tracking-widest text-amber-800">Codex Chartarum • Accessible à tout moment [C]</span>
                     <h2 class="font-roman text-xl sm:text-2xl font-black text-[#1E3A5F]">
-                        Mes Cartes & Deck Actif (<span id="drawer-owned-count">7</span> / 70 découvertes)
+                        Mes Cartes & Deck Actif (<span id="drawer-owned-count">7</span> / <span data-card-total>100</span> découvertes)
                     </h2>
                 </div>
                 <div class="flex items-center gap-2">
@@ -709,7 +725,7 @@
             <div class="marble-card-box rounded-2xl p-3 mb-3">
                 <div class="flex items-center justify-between mb-2">
                     <span class="text-xs font-extrabold uppercase text-[#1E3A5F]">
-                        Deck Actif de Combat (<span id="drawer-deck-len">5</span> / 5) — <span class="font-normal text-stone-600">Cliquez sur une carte pour la retirer</span>
+                        Deck Actif de Combat (<span id="drawer-deck-len">5</span> / 5) - <span class="font-normal text-stone-600">Cliquez sur une carte pour la retirer</span>
                     </span>
                 </div>
                 <div id="drawer-active-deck" class="grid grid-cols-5 gap-2.5 max-w-xl mx-auto"></div>
@@ -758,7 +774,7 @@
             <div class="flex items-center justify-between pb-3 mb-4 border-b border-[#C5A059]/50">
                 <div>
                     <span class="text-[10px] font-bold uppercase tracking-widest text-amber-800">Parcours Complet du Niveau I au Niveau X</span>
-                    <h2 class="font-roman text-xl sm:text-2xl font-black text-[#1E3A5F]">Carte Rapide des 11 Salles & Régions</h2>
+                    <h2 class="font-roman text-xl sm:text-2xl font-black text-[#1E3A5F]">Carte Rapide des <span data-zone-total>14</span> Salles & Régions</h2>
                 </div>
                 <button id="map-btn-close" class="px-3.5 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-xs font-bold text-stone-800 cursor-pointer">
                     Fermer [Échap]
@@ -1230,13 +1246,6 @@
                     <path d="M60 48 L56 64 H64 Z" fill="#94a3b8"/>
                     <rect x="48" y="72" width="24" height="6" rx="2" fill="#1e293b"/>
                 `);
-                // 23. Blitz : guerrier électrique armé d'une lame foudroyante
-                case 'c23': return s(`
-                    <rect x="44" y="42" width="32" height="38" rx="6" fill="#eab308" stroke="#18181b" stroke-width="2.2"/>
-                    <circle cx="60" cy="28" r="11" fill="#fed7aa" stroke="#18181b" stroke-width="2"/>
-                    <path d="M48 24 L54 12 L60 20 L66 12 L72 24 Z" fill="#facc15"/>
-                    <path d="M82 76 L96 48 L88 46 L102 20" stroke="#fef08a" stroke-width="4" fill="none" stroke-linecap="round"/>
-                `);
                 // 24. Turtapod : carapace hérissée de pointes
                 case 'c24': return s(`
                     <polygon points="34,44 22,30 44,36" fill="#fde047" stroke="#18181b" stroke-width="1.8"/>
@@ -1422,14 +1431,6 @@
                     <path d="M46 28 Q60 16 74 28" stroke="#facc15" stroke-width="5" fill="none"/>
                     <path d="M74 48 Q92 48 86 76 H74 Z" fill="none" stroke="#facc15" stroke-width="3"/>
                 `);
-                // 51. Miles Galbadianus : casque intégral à cimier rouge et hallebarde
-                case 'c51': return s(`
-                    <path d="M52 18 Q60 6 68 18" stroke="#dc2626" stroke-width="6" fill="none" stroke-linecap="round"/>
-                    <rect x="46" y="18" width="28" height="22" rx="8" fill="#991b1b" stroke="#18181b" stroke-width="2.2"/>
-                    <rect x="50" y="26" width="20" height="5" fill="#09090b"/>
-                    <rect x="42" y="42" width="36" height="42" rx="6" fill="#7f1d1d" stroke="#18181b" stroke-width="2.2"/>
-                    <path d="M90 88 V16 M82 24 L90 14 L98 24" stroke="#e2e8f0" stroke-width="3" fill="none"/>
-                `);
                 // 52. Diabolos : démon ailé nocturne avec sphère gravitationnelle
                 case 'c52': return s(`
                     <path d="M44 46 Q12 18 16 66 L44 60 Z M76 46 Q108 18 104 66 L76 60 Z" fill="#4c1d95" stroke="#1e1b4b" stroke-width="2.2"/>
@@ -1467,105 +1468,8 @@
                     <ellipse cx="60" cy="54" rx="22" ry="12" fill="#818cf8" stroke="#fde047" stroke-width="2.2"/>
                     <polygon points="60,26 68,54 60,82 52,54" fill="#fef08a" stroke="#312e81" stroke-width="1.8"/>
                 `);
-                // 58. Kiros : tresses noires et double katar
-                case 'c58': return s(`
-                    <path d="M48 24 L38 48 M72 24 L82 48" stroke="#09090b" stroke-width="4" stroke-linecap="round"/>
-                    <circle cx="60" cy="26" r="11" fill="#d97706" stroke="#18181b" stroke-width="2"/>
-                    <rect x="44" y="38" width="32" height="44" rx="6" fill="#f8fafc" stroke="#18181b" stroke-width="2.2"/>
-                    <polygon points="24,62 38,54 38,70" fill="#cbd5e1" stroke="#09090b" stroke-width="1.8"/>
-                    <polygon points="96,62 82,54 82,70" fill="#cbd5e1" stroke="#09090b" stroke-width="1.8"/>
-                `);
-                // 59. Ward : bandeau rouge et harpon massif
-                case 'c59': return s(`
-                    <rect x="36" y="38" width="48" height="48" rx="8" fill="#1e3a5f" stroke="#09090b" stroke-width="2.4"/>
-                    <circle cx="60" cy="26" r="12" fill="#fed7aa" stroke="#09090b" stroke-width="2"/>
-                    <rect x="48" y="19" width="24" height="5" fill="#dc2626"/>
-                    <path d="M90 88 V14 M82 26 L90 12 L98 26" stroke="#94a3b8" stroke-width="4" fill="none"/>
-                `);
-                // 60. Silvia : carré châtain, robe jaune solaire et nunchaku
-                case 'c60': return s(`
-                    <path d="M44 26 Q60 12 76 26 L78 40 H42 Z" fill="#78350f"/>
-                    <circle cx="60" cy="28" r="10" fill="#fed7aa" stroke="#18181b" stroke-width="1.8"/>
-                    <path d="M48 40 H72 L80 86 H40 Z" fill="#facc15" stroke="#854d0e" stroke-width="2.2"/>
-                    <path d="M84 54 L94 42 M94 42 Q100 46 96 54 M96 54 L104 66" stroke="#18181b" stroke-width="3" fill="none"/>
-                `);
-                // 61. Celsus : cheveux blonds hérissés, tatouage facial, gants de combat
-                case 'c61': return s(`
-                    <polygon points="48,22 52,8 60,18 68,8 72,22" fill="#facc15" stroke="#854d0e" stroke-width="1.5"/>
-                    <circle cx="60" cy="26" r="11" fill="#fed7aa" stroke="#18181b" stroke-width="2"/>
-                    <path d="M51 24 L55 28" stroke="#dc2626" stroke-width="2"/>
-                    <rect x="44" y="38" width="32" height="44" rx="6" fill="#9a3412" stroke="#18181b" stroke-width="2.2"/>
-                    <circle cx="34" cy="58" r="7" fill="#dc2626" stroke="#18181b" stroke-width="1.8"/><circle cx="86" cy="58" r="7" fill="#dc2626" stroke="#18181b" stroke-width="1.8"/>
-                `);
-                // 62. Quistia : chignon blond, lunettes fines, uniforme et fouet souple
-                case 'c62': return s(`
-                    <circle cx="60" cy="13" r="5.5" fill="#facc15" stroke="#854d0e" stroke-width="1.5"/>
-                    <circle cx="60" cy="26" r="10.5" fill="#fed7aa" stroke="#18181b" stroke-width="1.8"/>
-                    <rect x="52" y="24" width="6" height="4" fill="none" stroke="#1e3a8a" stroke-width="1.4"/><rect x="62" y="24" width="6" height="4" fill="none" stroke="#1e3a8a" stroke-width="1.4"/>
-                    <path d="M48 38 H72 L78 86 H42 Z" fill="#1E3A5F" stroke="#09090b" stroke-width="2.2"/>
-                    <path d="M78 58 Q104 42 92 24 Q82 14 98 10" stroke="#d97706" stroke-width="3" fill="none" stroke-linecap="round"/>
-                `);
-                // 63. Irvinus : chapeau de cow-boy à large bord, manteau long et fusil
-                case 'c63': return s(`
-                    <ellipse cx="60" cy="20" rx="22" ry="5" fill="#78350f" stroke="#18181b" stroke-width="1.8"/>
-                    <rect x="50" y="10" width="20" height="10" rx="3" fill="#78350f" stroke="#18181b" stroke-width="1.8"/>
-                    <circle cx="60" cy="28" r="10" fill="#fed7aa" stroke="#18181b" stroke-width="1.8"/>
-                    <path d="M44 40 H76 L82 88 H38 Z" fill="#92400e" stroke="#18181b" stroke-width="2.2"/>
-                    <path d="M36 74 L94 34" stroke="#334155" stroke-width="4.5" stroke-linecap="round"/>
-                `);
-                // 64. Rinoa : longs cheveux noirs avec mèches, gilet bleu et lame-boomerang
-                case 'c64': return s(`
-                    <path d="M44 24 L40 56 M76 24 L80 56" stroke="#18181b" stroke-width="6" stroke-linecap="round"/>
-                    <circle cx="60" cy="26" r="10.5" fill="#fed7aa" stroke="#18181b" stroke-width="1.8"/>
-                    <path d="M48 38 H72 L78 86 H42 Z" fill="#0284c7" stroke="#0c4a6e" stroke-width="2.2"/>
-                    <circle cx="90" cy="48" r="11" fill="none" stroke="#e2e8f0" stroke-width="3.5"/>
-                `);
-                // 65. Severus : long manteau blanc, cheveux argentés et Gunblade Hyperion
-                case 'c65': return s(`
-                    <polygon points="48,22 54,10 60,18 66,10 72,22" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
-                    <circle cx="60" cy="26" r="10.5" fill="#fed7aa" stroke="#18181b" stroke-width="1.8"/>
-                    <path d="M42 38 H78 L84 88 H36 Z" fill="#f8fafc" stroke="#475569" stroke-width="2.2"/>
-                    <path d="M80 76 L102 22" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/>
-                `);
-                // 66. Laguna : cheveux noirs attachés, veste bleue et mitrailleuse
-                case 'c66': return s(`
-                    <circle cx="60" cy="26" r="11" fill="#fed7aa" stroke="#18181b" stroke-width="2"/>
-                    <path d="M48 20 Q60 12 72 20" stroke="#09090b" stroke-width="5" fill="none"/>
-                    <rect x="44" y="38" width="32" height="44" rx="6" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2.2"/>
-                    <rect x="34" y="54" width="56" height="8" rx="2" fill="#1e293b"/>
-                `);
-                // 67. Recteur Caelius : toge sénatoriale ivoire/or, barbe blanche et canne d'ivoire
-                case 'c67': return s(`
-                    <circle cx="60" cy="24" r="11" fill="#fed7aa" stroke="#18181b" stroke-width="1.8"/>
-                    <path d="M50 28 Q60 44 70 28 Z" fill="#ffffff"/>
-                    <path d="M42 38 H78 L84 88 H36 Z" fill="#FAF6EE" stroke="#C5A059" stroke-width="2.5"/>
-                    <path d="M88 38 V88" stroke="#fef3c7" stroke-width="4" stroke-linecap="round"/>
-                    <circle cx="88" cy="36" r="4" fill="#C5A059"/>
-                `);
-                // 68. Sorcière Edea : coiffe impériale cornue, robe sombre et sceptre astral
-                case 'c68': return s(`
-                    <path d="M44 26 Q32 8 48 12 M76 26 Q88 8 72 12" stroke="#facc15" stroke-width="4" fill="none"/>
-                    <circle cx="60" cy="26" r="10.5" fill="#f1f5f9" stroke="#18181b" stroke-width="1.8"/>
-                    <path d="M42 38 H78 L86 88 H34 Z" fill="#3b0764" stroke="#facc15" stroke-width="2.2"/>
-                    <path d="M88 88 V24" stroke="#facc15" stroke-width="3"/><circle cx="88" cy="20" r="5" fill="#38bdf8"/>
-                `);
-                // 69. Impératrice Ultimecia : couronne cornue, ailes noires et orbe temporel
-                case 'c69': return s(`
-                    <path d="M40 46 L14 26 L26 62 M80 46 L106 26 L94 62" fill="#18181b" stroke="#facc15" stroke-width="1.8"/>
-                    <path d="M46 22 L40 8 L54 18 M74 22 L80 8 L66 18" stroke="#facc15" stroke-width="3.5" fill="none"/>
-                    <circle cx="60" cy="26" r="10.5" fill="#f1f5f9" stroke="#18181b" stroke-width="1.8"/>
-                    <path d="M44 38 H76 L84 88 H36 Z" fill="#701a75" stroke="#facc15" stroke-width="2.2"/>
-                    <circle cx="60" cy="56" r="8" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
-                `);
-                // 70. Scaurus : cicatrice frontale, col fourrure et Lame-Fusil
-                default: return s(`
-                    <polygon points="48,22 54,10 60,18 66,10 72,22" fill="#5c3a21" stroke="#18181b" stroke-width="1.5"/>
-                    <circle cx="60" cy="26" r="10.5" fill="#fed7aa" stroke="#18181b" stroke-width="1.8"/>
-                    <path d="M54 20 L64 28" stroke="#dc2626" stroke-width="1.8"/>
-                    <rect x="44" y="36" width="32" height="7" rx="3" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
-                    <rect x="44" y="42" width="32" height="42" rx="5" fill="#18181b" stroke="#C5A059" stroke-width="2"/>
-                    <path d="M80 78 L104 18" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>
-                `);
+                // Les héros sont dessinés dans js/illustrations.js
+                default: return s('');
             }
         }
 
@@ -1942,7 +1846,8 @@
             one: 'Une',
             diff: 'Différence',
             direct: 'Directe',
-            all: 'Totale'
+            all: 'Totale',
+            none: 'Amical'
         };
 
         /**
@@ -1995,11 +1900,9 @@
                 metNpcs: ['npc_celsus', 'npc_aurelia'],
                 npcRecords: {},
                 porticoUnlocked: false,
-                flexibleRules: {
-                    enabled: false,
-                    rules: ['open'],
-                    trade: 'one'
-                }
+                learned: ['open'],
+                zoneRules: {},
+                keepNpcRules: true
             };
         }
 
@@ -2008,9 +1911,7 @@
                 const raw = localStorage.getItem(SAVE_KEY);
                 if (!raw) return null;
                 const parsed = JSON.parse(raw);
-                if (!parsed.activeDeck) parsed.activeDeck = ['c01', 'c02', 'c04', 'c06', 'c07'];
-                if (!parsed.flexibleRules) parsed.flexibleRules = { enabled: false, rules: ['open'], trade: 'one' };
-                return parsed;
+                return Object.assign(createInitialSave(), parsed);
             } catch (e) {
                 return null;
             }
@@ -2035,19 +1936,20 @@
             setTimeout(() => box.classList.add('hidden'), 2900);
         }
 
+        /** Lois d'une salle : celles que le joueur a réglées, sinon celles d'origine. */
+        function getZoneRules(zoneId) {
+            const zone = ZONES[zoneId] || ZONES.forum;
+            const own = save && save.zoneRules[zone.id];
+            return own
+                ? { rules: [...own.rules], trade: own.trade, custom: true }
+                : { rules: [...zone.laws], trade: zone.trade, custom: false };
+        }
+
         function getEffectiveRulesForNpc(npc) {
-            if (save && save.flexibleRules && save.flexibleRules.enabled) {
-                return {
-                    rules: [...save.flexibleRules.rules],
-                    trade: save.flexibleRules.trade
-                };
-            }
-            const zone = ZONES[npc.zone] || ZONES.forum;
-            const merged = Array.from(new Set([...(zone.laws || ['open']), ...(npc.favRules || [])]));
-            return {
-                rules: merged,
-                trade: npc.trade || zone.trade || 'one'
-            };
+            const zone = getZoneRules(npc.zone);
+            const keep = !save || save.keepNpcRules;
+            const rules = keep ? Array.from(new Set([...zone.rules, ...(npc.favRules || [])])) : zone.rules;
+            return { rules, trade: zone.custom ? zone.trade : (npc.trade || zone.trade) };
         }
 
         function refreshHeaderTelemetry() {
@@ -2055,7 +1957,7 @@
             document.getElementById('header-denarii').textContent = save.denarii;
             document.getElementById('badge-rivals-count').textContent = save.metNpcs.length;
             document.getElementById('badge-deck-ready').textContent = `${save.activeDeck.length}/5`;
-            document.getElementById('badge-flex-rules').classList.toggle('hidden', !save.flexibleRules.enabled);
+            document.getElementById('badge-flex-rules').classList.toggle('hidden', Object.keys(save.zoneRules).length === 0 && save.keepNpcRules);
 
             const z = ZONES[save.currentZone] || ZONES.forum;
             document.getElementById('header-zone-name').textContent = z.name;
@@ -2140,6 +2042,7 @@
         document.getElementById('settings-btn-audio').onclick = () => { settings.muted = !settings.muted; saveSettings(); if (!settings.muted) sfx.click(); };
         document.getElementById('settings-ai-speed').onchange = (e) => { settings.aiDelay = parseInt(e.target.value, 10) || 850; saveSettings(); };
         document.getElementById('settings-btn-reset').onclick = () => {
+            if (!confirm('Effacer définitivement la sauvegarde ?')) return;
             localStorage.removeItem(SAVE_KEY);
             save = createInitialSave();
             persistGameSave(false);
@@ -2148,258 +2051,6 @@
             switchView('title');
             document.getElementById('btn-start-continue').classList.add('hidden');
         };
-
-        /**
-         * ============================================================================
-         * 6. PERSONNAGES HUMANOÏDES EN PIED (CASQUES, COIFFURES, JUPES LONGUES & ARMES)
-         * ============================================================================
-         */
-        function drawHumanoidSprite(ctx, x, y, opts, scale = 1.0, walkPhase = 0) {
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.scale(scale, scale);
-
-            const swing = Math.sin(walkPhase) * 4;
-
-            // Ombre portée au sol
-            ctx.fillStyle = 'rgba(20, 24, 22, 0.28)';
-            ctx.beginPath();
-            ctx.ellipse(0, 22, 13, 5.5, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            if (opts.gender === 'F') {
-                // FEMME EN JUPE LONGUE PLISSÉE JUSQU'AUX CHEVILLES
-                ctx.fillStyle = '#3f2e21';
-                ctx.fillRect(-6, 18 + swing * 0.3, 4.5, 4);
-                ctx.fillRect(1.5, 18 - swing * 0.3, 4.5, 4);
-
-                const hemSway = swing * 0.55;
-                ctx.fillStyle = opts.skirtColor || '#1E3A5F';
-                ctx.beginPath();
-                ctx.moveTo(-6, -2);
-                ctx.lineTo(6, -2);
-                ctx.lineTo(13 + hemSway, 19);
-                ctx.lineTo(-13 + hemSway, 19);
-                ctx.closePath();
-                ctx.fill();
-                ctx.strokeStyle = '#18181b';
-                ctx.lineWidth = 1.3;
-                ctx.stroke();
-
-                // Plis & liseré doré
-                ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(-2, 0); ctx.lineTo(-4 + hemSway * 0.8, 18);
-                ctx.moveTo(2, 0); ctx.lineTo(4 + hemSway * 0.8, 18);
-                ctx.stroke();
-
-                ctx.strokeStyle = '#E8BE63';
-                ctx.lineWidth = 1.8;
-                ctx.beginPath();
-                ctx.moveTo(-12.5 + hemSway, 17.5);
-                ctx.lineTo(12.5 + hemSway, 17.5);
-                ctx.stroke();
-
-                // Buste cintré
-                ctx.fillStyle = opts.topColor || '#274C77';
-                ctx.beginPath();
-                ctx.moveTo(-7, -14); ctx.lineTo(7, -14); ctx.lineTo(6, -2); ctx.lineTo(-6, -2);
-                ctx.closePath();
-                ctx.fill();
-                ctx.strokeStyle = '#18181b';
-                ctx.lineWidth = 1.3;
-                ctx.stroke();
-
-                ctx.fillStyle = '#E8BE63';
-                ctx.fillRect(-6, -3.5, 12, 2.5);
-
-                // Bras fins animés
-                ctx.strokeStyle = opts.skin || '#fed7aa';
-                ctx.lineWidth = 3;
-                ctx.lineCap = 'round';
-                ctx.beginPath();
-                ctx.moveTo(-7, -12); ctx.lineTo(-10, -2 - swing * 0.5);
-                ctx.moveTo(7, -12); ctx.lineTo(10, -2 + swing * 0.5);
-                ctx.stroke();
-
-            } else {
-                // HOMME EN UNIFORME, ARMURE OU TOGE
-                if (opts.isRobe) {
-                    ctx.fillStyle = opts.topColor || '#FAF6EE';
-                    ctx.beginPath();
-                    ctx.moveTo(-9, -14); ctx.lineTo(9, -14); ctx.lineTo(11, 19); ctx.lineTo(-11, 19);
-                    ctx.closePath();
-                    ctx.fill();
-                    ctx.strokeStyle = '#18181b';
-                    ctx.lineWidth = 1.4;
-                    ctx.stroke();
-                    ctx.strokeStyle = '#C5A059';
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.moveTo(0, -14); ctx.lineTo(0, 19);
-                    ctx.stroke();
-                } else {
-                    ctx.fillStyle = opts.pantsColor || '#1e293b';
-                    ctx.fillRect(-7, 2 + swing * 0.5, 5.5, 14);
-                    ctx.fillRect(1.5, 2 - swing * 0.5, 5.5, 14);
-
-                    ctx.fillStyle = '#3f2e21';
-                    ctx.fillRect(-7.5, 15 + swing * 0.5, 6.5, 6);
-                    ctx.fillRect(1, 15 - swing * 0.5, 6.5, 6);
-
-                    ctx.fillStyle = opts.topColor || '#1E3A5F';
-                    ctx.beginPath();
-                    ctx.roundRect(-9, -14, 18, 17, 3);
-                    ctx.fill();
-                    ctx.strokeStyle = '#18181b';
-                    ctx.lineWidth = 1.4;
-                    ctx.stroke();
-
-                    ctx.strokeStyle = '#E8BE63';
-                    ctx.lineWidth = 1.6;
-                    ctx.beginPath();
-                    ctx.moveTo(-3, -14); ctx.lineTo(0, -5); ctx.lineTo(3, -14);
-                    ctx.stroke();
-                }
-
-                ctx.strokeStyle = opts.topColor || '#1E3A5F';
-                ctx.lineWidth = 4;
-                ctx.lineCap = 'round';
-                ctx.beginPath();
-                ctx.moveTo(-9.5, -11); ctx.lineTo(-12, 0 - swing * 0.6);
-                ctx.moveTo(9.5, -11); ctx.lineTo(12, 0 + swing * 0.6);
-                ctx.stroke();
-            }
-
-            // Armes & Accessoires distinctifs portés à la main droite
-            if (opts.weapon === 'gunblade' || opts.weapon === 'sword') {
-                ctx.strokeStyle = opts.weapon === 'gunblade' ? '#e2e8f0' : '#94a3b8';
-                ctx.lineWidth = 2.6;
-                ctx.beginPath();
-                ctx.moveTo(11, -1); ctx.lineTo(22, -16);
-                ctx.stroke();
-                ctx.strokeStyle = '#C5A059';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(10, -4); ctx.lineTo(15, 0);
-                ctx.stroke();
-            } else if (opts.weapon === 'cane' || opts.weapon === 'staff' || opts.weapon === 'scepter') {
-                ctx.strokeStyle = opts.weapon === 'cane' ? '#fef3c7' : '#C5A059';
-                ctx.lineWidth = 2.4;
-                ctx.beginPath();
-                ctx.moveTo(13, 19); ctx.lineTo(13, -16);
-                ctx.stroke();
-                if (opts.weapon === 'scepter') {
-                    ctx.fillStyle = '#38bdf8';
-                    ctx.beginPath(); ctx.arc(13, -18, 3.2, 0, Math.PI * 2); ctx.fill();
-                }
-            } else if (opts.weapon === 'halberd') {
-                ctx.strokeStyle = '#cbd5e1';
-                ctx.lineWidth = 2.4;
-                ctx.beginPath();
-                ctx.moveTo(13, 20); ctx.lineTo(13, -24);
-                ctx.stroke();
-                ctx.fillStyle = '#e2e8f0';
-                ctx.beginPath(); ctx.moveTo(10, -20); ctx.lineTo(13, -28); ctx.lineTo(16, -20); ctx.fill();
-            } else if (opts.weapon === 'whip') {
-                ctx.strokeStyle = '#d97706';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(10, -1); ctx.quadraticCurveTo(22, -8, 18, -18);
-                ctx.stroke();
-            } else if (opts.weapon === 'rifle') {
-                ctx.strokeStyle = '#451a03';
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.moveTo(6, 2); ctx.lineTo(20, -12);
-                ctx.stroke();
-            } else if (opts.weapon === 'boomerang') {
-                ctx.strokeStyle = '#38bdf8';
-                ctx.lineWidth = 2.2;
-                ctx.beginPath();
-                ctx.arc(15, -3, 5, 0, Math.PI * 2);
-                ctx.stroke();
-            } else if (opts.weapon === 'nunchaku') {
-                ctx.strokeStyle = '#18181b';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(10, -1); ctx.lineTo(16, 4); ctx.lineTo(20, -2);
-                ctx.stroke();
-            } else if (opts.weapon === 'book') {
-                ctx.fillStyle = '#7c3aed';
-                ctx.fillRect(9, -5, 7, 9);
-            }
-
-            // Tête expressive
-            ctx.fillStyle = opts.skin || '#fed7aa';
-            ctx.beginPath();
-            ctx.arc(0, -21, 7.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#18181b';
-            ctx.lineWidth = 1.3;
-            ctx.stroke();
-
-            ctx.fillStyle = '#18181b';
-            ctx.fillRect(-3.2, -22, 1.8, 2.2);
-            ctx.fillRect(1.6, -22, 1.8, 2.2);
-
-            // Coiffures & Casques
-            ctx.fillStyle = opts.hair || '#92400e';
-            if (opts.hairStyle === 'helmet') {
-                // Casque intégral à cimier rouge
-                ctx.fillStyle = '#991b1b';
-                ctx.beginPath();
-                ctx.arc(0, -22, 8.5, Math.PI * 0.9, Math.PI * 0.1);
-                ctx.fill();
-                ctx.strokeStyle = '#ef4444';
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.arc(0, -26, 7, Math.PI * 1.15, Math.PI * 1.85);
-                ctx.stroke();
-            } else if (opts.hairStyle === 'crown_horns') {
-                // Coiffe cornue de Sorcière (Edea / Ultimecia)
-                ctx.strokeStyle = '#facc15';
-                ctx.lineWidth = 2.5;
-                ctx.beginPath();
-                ctx.moveTo(-6, -26); ctx.quadraticCurveTo(-12, -36, -4, -34);
-                ctx.moveTo(6, -26); ctx.quadraticCurveTo(12, -36, 4, -34);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(0, -23, 8, Math.PI, 0);
-                ctx.fill();
-            } else if (opts.hairStyle === 'long') {
-                ctx.beginPath();
-                ctx.arc(0, -22, 8.2, Math.PI, 0);
-                ctx.lineTo(9.5, -9); ctx.lineTo(6.5, -9); ctx.lineTo(6.5, -19);
-                ctx.lineTo(-6.5, -19); ctx.lineTo(-6.5, -9); ctx.lineTo(-9.5, -9);
-                ctx.closePath();
-                ctx.fill();
-            } else if (opts.hairStyle === 'bun') {
-                ctx.beginPath();
-                ctx.arc(0, -30, 4.2, 0, Math.PI * 2);
-                ctx.arc(0, -23, 8, Math.PI, 0);
-                ctx.fill();
-            } else if (opts.hairStyle === 'spiky') {
-                ctx.beginPath();
-                ctx.moveTo(-8, -22); ctx.lineTo(-9, -30); ctx.lineTo(-3, -27);
-                ctx.lineTo(0, -32); ctx.lineTo(4, -27); ctx.lineTo(9, -30); ctx.lineTo(8, -22);
-                ctx.closePath();
-                ctx.fill();
-            } else if (opts.hairStyle === 'hat') {
-                ctx.fillStyle = '#78350f';
-                ctx.beginPath();
-                ctx.ellipse(0, -26, 12, 3.2, 0, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillRect(-6, -32, 12, 6);
-            } else {
-                ctx.beginPath();
-                ctx.arc(0, -23, 8, Math.PI * 0.95, Math.PI * 0.05);
-                ctx.fill();
-            }
-
-            ctx.restore();
-        }
 
         function drawNpcPortraitCanvas(canvasEl, npc) {
             if (!canvasEl || !npc) return;
@@ -2492,6 +2143,7 @@
 
         // Boutons Écran Titre
         document.getElementById('btn-start-new').onclick = () => {
+            if (loadGameSave() && !confirm('Commencer une nouvelle partie effacera votre sauvegarde. Continuer ?')) return;
             save = createInitialSave();
             persistGameSave(false);
             sfx.stepDoor();
@@ -2513,41 +2165,54 @@
         // =========================================================================
         // MODALE SECTION RÈGLES EN UNE PAGE + RÈGLES SOUPLES
         // =========================================================================
-        function openRulesModal() {
-            if (!save) save = loadGameSave() || createInitialSave();
-            wClickDest = null; wKeys = {}; sfx.click();
+        let rulesZoneId = 'forum';
+        const ruleList = rules => rules.map(r => RULE_NAMES[r]).join(', ') || 'Base seule';
 
-            const z = ZONES[save.currentZone] || ZONES.forum;
-            document.getElementById('rules-current-zone-name').textContent = z.name;
+        function renderRulesModal() {
+            const zone = ZONES[rulesZoneId];
+            const current = getZoneRules(zone.id);
+            document.getElementById('rules-current-zone-name').textContent = zone.name;
             document.getElementById('rules-current-zone-laws').textContent =
-                `${z.laws.map(r => RULE_NAMES[r]).join(' • ')} (Tribut : ${TRADE_NAMES[z.trade]})`;
-
-            const chkFlex = document.getElementById('chk-flexible-rules');
-            chkFlex.checked = !!save.flexibleRules.enabled;
+                `${ruleList(current.rules)} (Tribut : ${TRADE_NAMES[current.trade]})${current.custom ? ' - modifiées' : ''}`;
+            document.getElementById('rules-zone-select').innerHTML = Object.values(ZONES)
+                .map(z => `<option value="${z.id}" ${z.id === zone.id ? 'selected' : ''}>${z.name}${save.zoneRules[z.id] ? ' *' : ''}</option>`).join('');
+            document.getElementById('chk-keep-npc').checked = save.keepNpcRules;
 
             document.querySelectorAll('.flex-rule-chk').forEach(chk => {
-                chk.checked = save.flexibleRules.rules.includes(chk.dataset.flexrule);
+                const rule = chk.dataset.flexrule;
+                const known = save.learned.includes(rule) || zone.laws.includes(rule);
+                chk.checked = current.rules.includes(rule);
+                chk.disabled = !known && !chk.checked;
+                document.querySelector(`[data-lock="${rule}"]`).classList.toggle('hidden', known);
             });
-            document.getElementById('select-flex-trade').value = save.flexibleRules.trade || 'one';
+            document.getElementById('select-flex-trade').value = current.trade;
 
-            // Tableau récapitulatif des lois des 11 salles & spécialités des 22 personnages
-            document.getElementById('rules-regions-table').innerHTML = Object.values(ZONES).map(zone => {
-                const roomNpcs = NPCS.filter(n => n.zone === zone.id);
+            document.getElementById('rules-regions-table').innerHTML = Object.values(ZONES).map(z => {
+                const laws = getZoneRules(z.id);
+                const roomNpcs = NPCS.filter(n => n.zone === z.id);
                 return `
                     <div class="p-2.5 rounded-xl bg-white border border-stone-300">
-                        <div class="font-roman font-bold text-[#1E3A5F]">${zone.name} <span class="text-amber-800">(${zone.levelBadge})</span></div>
-                        <div class="text-stone-700 mt-0.5">Lois salle : <strong>${zone.laws.map(r => RULE_NAMES[r]).join(', ')}</strong> • Tribut : ${TRADE_NAMES[zone.trade]}</div>
-                        <div class="text-stone-500 mt-0.5">Duellistes : ${roomNpcs.map(n => `${n.name} (${n.favRules.map(r => RULE_NAMES[r]).join('+')})`).join(' | ')}</div>
+                        <div class="font-roman font-bold text-[#1E3A5F]">${z.name} <span class="text-amber-800">(${z.levelBadge})</span></div>
+                        <div class="text-stone-700 mt-0.5">Lois salle : <strong>${ruleList(laws.rules)}</strong> • Tribut : ${TRADE_NAMES[laws.trade]}</div>
+                        <div class="text-stone-500 mt-0.5">Duellistes : ${roomNpcs.map(n => `${n.name} ${ROMAN[n.levelNum]} (${n.favRules.map(r => RULE_NAMES[r]).join('+')})`).join(' | ')}</div>
                     </div>
                 `;
             }).join('');
+        }
 
+        function openRulesModal() {
+            if (!save) save = loadGameSave() || createInitialSave();
+            wClickDest = null; wKeys = {}; sfx.click();
+            const preparing = typeof prep !== 'undefined' && prep && prep.mode === 'solo';
+            rulesZoneId = preparing ? NPCS_MAP[prep.npcId].zone : save.currentZone;
+            renderRulesModal();
             document.getElementById('rules-modal').classList.remove('hidden');
         }
         function closeRulesModal() {
             sfx.click();
             document.getElementById('rules-modal').classList.add('hidden');
             refreshHeaderTelemetry();
+            onRulesChanged();
         }
         document.getElementById('btn-open-rules').onclick = openRulesModal;
         document.getElementById('btn-title-rules').onclick = openRulesModal;
@@ -2555,32 +2220,39 @@
         document.getElementById('deckprep-btn-rules').onclick = openRulesModal;
         document.getElementById('rules-btn-close').onclick = closeRulesModal;
 
-        document.getElementById('chk-flexible-rules').onchange = (e) => {
-            save.flexibleRules.enabled = e.target.checked;
+        function storeZoneRules() {
+            const rules = Array.from(document.querySelectorAll('.flex-rule-chk')).filter(c => c.checked).map(c => c.dataset.flexrule);
+            save.zoneRules[rulesZoneId] = { rules, trade: document.getElementById('select-flex-trade').value };
             persistGameSave(false);
-            showToast(e.target.checked ? 'Mode Règles Souples activé !' : 'Retour aux lois des salles et personnages.');
+            renderRulesModal();
+        }
+        document.getElementById('rules-zone-select').onchange = (e) => { rulesZoneId = e.target.value; renderRulesModal(); };
+        document.getElementById('chk-keep-npc').onchange = (e) => {
+            save.keepNpcRules = e.target.checked;
+            persistGameSave(false);
+            renderRulesModal();
         };
-        document.querySelectorAll('.flex-rule-chk').forEach(chk => {
-            chk.onchange = () => {
-                const active = Array.from(document.querySelectorAll('.flex-rule-chk')).filter(c => c.checked).map(c => c.dataset.flexrule);
-                save.flexibleRules.rules = active;
-                save.flexibleRules.enabled = true;
-                document.getElementById('chk-flexible-rules').checked = true;
-                persistGameSave(false);
-            };
-        });
-        document.getElementById('select-flex-trade').onchange = (e) => {
-            save.flexibleRules.trade = e.target.value;
-            save.flexibleRules.enabled = true;
-            document.getElementById('chk-flexible-rules').checked = true;
+        document.querySelectorAll('.flex-rule-chk').forEach(chk => { chk.onchange = storeZoneRules; });
+        document.getElementById('select-flex-trade').onchange = storeZoneRules;
+        document.getElementById('btn-rules-all-zones').onclick = () => {
+            const current = getZoneRules(rulesZoneId);
+            Object.keys(ZONES).forEach(id => { save.zoneRules[id] = { rules: [...current.rules], trade: current.trade }; });
             persistGameSave(false);
+            renderRulesModal();
+            showToast('Ces lois s\'appliquent maintenant à toutes les salles.');
         };
         document.getElementById('btn-reset-zone-rules').onclick = () => {
-            const z = ZONES[save.currentZone] || ZONES.forum;
-            save.flexibleRules = { enabled: false, rules: [...z.laws], trade: z.trade };
+            delete save.zoneRules[rulesZoneId];
             persistGameSave(false);
-            openRulesModal();
-            showToast('Règles réinitialisées aux lois de la salle.');
+            renderRulesModal();
+            showToast('Lois d\'origine rétablies pour cette salle.');
+        };
+        document.getElementById('btn-reset-all-rules').onclick = () => {
+            save.zoneRules = {};
+            save.keepNpcRules = true;
+            persistGameSave(false);
+            renderRulesModal();
+            showToast('Toutes les salles retrouvent leurs lois d\'origine.');
         };
 
         // =========================================================================
@@ -2631,7 +2303,7 @@
             }).join('');
 
             const fBar = document.getElementById('drawer-level-filters');
-            const items = [{ id: 'all', label: 'Toutes (70)' }];
+            const items = [{ id: 'all', label: `Toutes (${CARDS_DB.length})` }];
             for (let i = 1; i <= 10; i++) items.push({ id: String(i), label: `Niv.${ROMAN[i]}` });
             fBar.innerHTML = items.map(it => `
                 <button onclick="setDrawerLvlFilter('${it.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
@@ -2778,20 +2450,30 @@
         function openMapModal() {
             wClickDest = null; wKeys = {}; sfx.click();
             const grid = document.getElementById('map-zones-grid');
-            const extIds = ['plaine', 'galbadia', 'caverna', 'sanctuarium'];
-            grid.innerHTML = Object.values(ZONES).map(z => {
-                const isExtLocked = extIds.includes(z.id) && !save.porticoUnlocked;
+            const rank = playerRank();
+            const progress = `
+                <div class="col-span-full marble-card-box p-3 rounded-2xl text-xs">
+                    <div class="font-bold text-[#1E3A5F] mb-1.5">Rang atteint : ${rank ? ROMAN[rank] : 'aucun'} • Duellistes battus : ${beatenCount()} / ${NPCS.length}</div>
+                    <div class="flex flex-wrap gap-1">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(l => {
+                        const done = NPCS.filter(n => n.levelNum === l && wonAgainst(n.id)).length;
+                        const total = NPCS.filter(n => n.levelNum === l).length;
+                        return `<span class="px-2 py-1 rounded-lg font-mono-num font-bold ${done ? 'bg-emerald-200 text-emerald-950' : 'bg-stone-200 text-stone-600'}">${ROMAN[l]} ${done}/${total}</span>`;
+                    }).join('')}</div>
+                </div>`;
+            grid.innerHTML = progress + Object.values(ZONES).map(z => {
+                const locked = !isZoneUnlocked(z.id);
                 const isHere = save.currentZone === z.id;
                 return `
-                    <div class="marble-card-box p-3.5 rounded-2xl flex items-center justify-between gap-2 ${isExtLocked ? 'opacity-65' : ''}">
+                    <div class="marble-card-box p-3.5 rounded-2xl flex items-center justify-between gap-2 ${locked ? 'opacity-65' : ''}">
                         <div>
                             <div class="font-roman font-bold text-sm text-[#1E3A5F]">${z.name}</div>
                             <div class="text-xs font-semibold text-amber-800">${z.levelBadge}</div>
+                            ${locked ? `<div class="text-[10px] text-stone-600 mt-0.5">${ZONE_GATES[z.id].hint}</div>` : ''}
                         </div>
                         ${isHere
                             ? '<span class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-extrabold">Ici</span>'
-                            : (isExtLocked
-                                ? '<span class="px-2.5 py-1.5 rounded-xl bg-stone-200 text-stone-600 text-[11px] font-bold">🔒 Portique</span>'
+                            : (locked
+                                ? '<span class="px-2.5 py-1.5 rounded-xl bg-stone-200 text-stone-600 text-[11px] font-bold">🔒</span>'
                                 : `<button onclick="closeMapModal(); travelToZone('${z.id}', 520, 292)" class="btn-royal px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Aller ➔</button>`
                             )}
                     </div>
@@ -2834,6 +2516,13 @@
             document.getElementById('settings-gp-status').textContent = 'Manette : Aucune détectée';
         });
 
-        function pollGamepadInput() {
-            const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-            const gp
+    </script>
+    <script src="js/donnees.js"></script>
+    <script src="js/illustrations.js"></script>
+    <script src="js/sprites.js"></script>
+    <script src="js/monde.js"></script>
+    <script src="js/duel.js"></script>
+    <script src="js/boutique.js"></script>
+    <script src="js/commandes.js"></script>
+</body>
+</html>

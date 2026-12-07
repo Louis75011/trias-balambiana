@@ -1,0 +1,64 @@
+# Trias Balambiana : Ordo Semina
+
+**[Jouer en ligne](https://louis75011.github.io/trias-balambiana/)**
+
+Un jeu de cartes à collectionner façon Triple Triad, dans une académie gréco-latine à explorer. Hommage amateur, gratuit et non officiel aux jeux de rôle de la fin des années 90.
+
+## Principe
+
+- 100 cartes illustrées en SVG : bestiaire (Bogomils, oiseaux Dido, larves), boss, invocations et héros.
+- 14 salles reliées et 30 duellistes, du niveau I au niveau X.
+- Plateau 3x3, 5 cartes chacun : le chiffre le plus fort capture la carte voisine.
+- Règles Ouvert, Identique, Plus, Muraille, Élémentaire, Mort Subite, Aléatoire, avec combos.
+- Règles souples : les lois de chaque salle se modifient, les adversaires gardent leurs favorites (au choix), et les règles s'apprennent auprès des duellistes.
+- Mercatus : paquets, cartes à l'unité (niveaux I à IX), vente des doublons.
+- Mode 2 joueurs sur le même écran.
+
+## Commandes
+
+| Action | Clavier / souris | Manette | Tactile |
+|---|---|---|---|
+| Marcher | ZQSD, flèches, clic | stick, croix | pad virtuel, toucher |
+| Parler, interagir | E, Espace, Entrée | A | bouton Interagir |
+| Mes cartes | C ou I | Y | bouton Mes Cartes |
+| Règles | R | X | bandeau |
+| Choisir une carte en duel | 1 à 5, clic | croix puis A | toucher |
+| Fermer, retour | Échap | B | bouton Fermer |
+| Réglages | bandeau | Start | bandeau |
+| Plein écran | F | bouton | bouton |
+
+La partie est sauvegardée dans le navigateur (localStorage). Le jeu s'installe comme application (PWA) et fonctionne hors ligne après une première visite.
+
+## Lancer en local
+
+```
+python3 -m http.server 8080
+```
+
+Puis ouvrir http://localhost:8080.
+
+## Structure
+
+```
+index.html            écrans, données d'origine, règles, album
+css/tailwind.css      styles compilés
+js/donnees.js         cartes, salles et adversaires ajoutés, paquets, parcours
+js/illustrations.js   dessins des héros et du bestiaire
+js/sprites.js         personnages vus dans les salles
+js/monde.js           exploration et dialogues
+js/duel.js            préparation, moteur de duel, IA, tribut
+js/boutique.js        Mercatus
+js/commandes.js       clavier, manette, tactile, démarrage
+sw.js, manifest.webmanifest, icons/
+outils/               recompilation du CSS
+```
+
+## Mettre à jour
+
+Le site est servi par GitHub Pages depuis la branche `main` : un `git push` le redéploie. Si de nouvelles classes Tailwind apparaissent, lancer d'abord `sh outils/construire-css.sh`. À chaque version, incrémenter `VERSION` dans `js/commandes.js` et `sw.js`.
+
+## Crédits et licence
+
+Code sous licence MIT, Louis Rouanet ([arx-systema.fr](https://arx-systema.fr)).
+
+Projet non commercial, sans lien avec Square Enix. Les noms qui évoquent *Final Fantasy VIII* appartiennent à leurs détenteurs et ne sont pas couverts par la licence MIT. Les illustrations sont dessinées pour ce projet.
