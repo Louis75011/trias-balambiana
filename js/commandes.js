@@ -2,7 +2,7 @@
  * Clavier, pad tactile, manette (y compris navigation des menus), plein écran,
  * version, mode hors ligne et démarrage.
  */
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 
 const currentView = () => VIEWS.find(v => isShown(`view-${v}`)) || 'title';
 const exploring = () => currentView() === 'explore' && !topOverlay();
@@ -219,6 +219,9 @@ Salle.init({
     sfx: true,
     onVolume: ({ sfx: level }) => onSfxSlider(level),
     difficulty: true,
+    onDifficulty: noteDifficulty,
+    saveKeys: [SAVE_KEY, SETTINGS_KEY],
+    records: recordRows,
     controls: [
         ['Marcher', 'ZQSD, flèches, clic', 'Stick, croix'],
         ['Parler, interagir', 'E, Espace, Entrée', 'A'],
@@ -234,6 +237,8 @@ Salle.init({
         ['Pause', 'Échap', 'Start']
     ],
     onPause: () => {
+        // So that a save code taken from the menu is up to date.
+        if (adventure) persistGameSave(false);
         releaseInputs();
         wClickDest = null;
         document.body.classList.add('game-paused');
@@ -264,7 +269,22 @@ document.querySelectorAll('[data-card-total]').forEach(el => { el.textContent = 
 document.querySelectorAll('[data-zone-total]').forEach(el => { el.textContent = Object.keys(ZONES).length; });
 document.querySelectorAll('[data-npc-total]').forEach(el => { el.textContent = NPCS.length; });
 
+/** Heights used by the short-screen layout: banner above, help bar and touch pad below the map. */
+function measureLayout() {
+    const heightOf = id => document.getElementById(id).offsetHeight;
+    const root = document.documentElement.style;
+    if (heightOf('main-header')) root.setProperty('--head-h', `${heightOf('main-header')}px`);
+    const below = ['virtual-touch-pad', 'explore-keys'].reduce((sum, id) => sum + (heightOf(id) ? heightOf(id) + 8 : 0), 0);
+    if (below) root.setProperty('--below-h', `${below}px`);
+}
+// The banner can also rewrap on its own (fonts, window width).
+if (window.ResizeObserver) {
+    const observer = new ResizeObserver(measureLayout);
+    ['main-header', 'virtual-touch-pad', 'explore-keys'].forEach(id => observer.observe(document.getElementById(id)));
+}
+
 window.addEventListener('resize', applySettingsToUI);
+noteProgress(loadGameSave());
 if (loadGameSave()) document.getElementById('btn-start-continue').classList.remove('hidden');
 applySettingsToUI();
 requestAnimationFrame(pollGamepadInput);

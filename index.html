@@ -147,6 +147,52 @@
 
         .pad-focus { outline: 4px solid #f59e0b !important; outline-offset: 2px; }
 
+        .record-line { margin: 0 0 8px; padding: 6px 10px; border: 2px solid #C5A059; border-radius: 10px; background: #FEF3C7; color: #78350F; font-size: 12px; font-weight: 800; }
+
+        /* Short landscape screens (Steam Deck 1280x800, 1280x720): size the views to the height.
+           --head-h and --below-h are measured by js/commandes.js. */
+        :root { --head-h: 97px; --below-h: 48px; }
+        @media (min-width: 1024px) and (orientation: landscape) {
+            #app-viewport { --fit-h: calc(100vh - 1.5rem); }
+            #app-viewport.aspect-16-9 { --fit-h: calc(var(--stage-h) - 22px); }
+            #app-viewport:not(.aspect-9-16) {
+                --room-h: calc(var(--fit-h) - var(--head-h) - 8px);
+                /* Width of a card so that three rows of them fit in the arena. */
+                --duel-card: max(84px, (var(--room-h) - 153px) / 4);
+            }
+            #app-viewport:not(.aspect-9-16) #worldCanvas { max-width: min(100%, (var(--room-h) - var(--below-h) - 6px) * 16 / 9); }
+            #app-viewport:not(.aspect-9-16) #view-duel { padding: 8px 14px; }
+            #app-viewport:not(.aspect-9-16) #duel-topbar { padding-bottom: 6px; margin-bottom: 8px; }
+            #app-viewport:not(.aspect-9-16) #duel-grid { max-width: min(420px, var(--duel-card) * 3 + 40px); padding: 8px; gap: 8px; }
+            #app-viewport:not(.aspect-9-16) #duel-board-panel p { margin-top: 4px; }
+            #app-viewport:not(.aspect-9-16) #duel-p1-hand,
+            #app-viewport:not(.aspect-9-16) #duel-p2-hand { width: 100%; max-width: calc(var(--duel-card) * 2 + 8px); margin: 0 auto; }
+        }
+        @media (min-width: 1024px) and (orientation: landscape) and (max-height: 900px) {
+            #app-viewport:not(.aspect-9-16) #view-deckprep { padding: 12px 18px; }
+            #app-viewport:not(.aspect-9-16) #deckprep-head { padding-bottom: 8px; margin-bottom: 8px; }
+            #app-viewport:not(.aspect-9-16) #deckprep-title { font-size: 20px; line-height: 26px; }
+            /* Label, chosen cards and start button on one row. */
+            #app-viewport:not(.aspect-9-16) #deckprep-chosen { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 8px; }
+            #app-viewport:not(.aspect-9-16) #deckprep-chosen-bar { display: contents; }
+            #app-viewport:not(.aspect-9-16) #deckprep-btn-confirm { grid-column: 3; grid-row: 1; justify-self: end; }
+            #app-viewport:not(.aspect-9-16) #deckprep-slots { grid-column: 2; grid-row: 1; width: 565px; gap: 10px; }
+            #app-viewport:not(.aspect-9-16) #deckprep-pool { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); max-height: max(180px, var(--room-h) - 320px); padding-top: 2px; }
+        }
+        @media (min-width: 1024px) and (orientation: landscape) and (max-height: 900px) {
+            /* « Mes Cartes »: keep the add button and the last row of the album reachable. */
+            #drawer-active-deck { max-width: 460px; }
+            #drawer-body { grid-template-rows: minmax(0, 1fr); min-height: 0; }
+            #drawer-cards-grid { min-height: 0; max-height: 100%; }
+            #drawer-card-inspector { min-height: 0; overflow-y: auto; justify-content: safe center; padding: 8px 12px; }
+            #drawer-card-inspector > div:first-child { flex-shrink: 0; }
+            #drawer-card-inspector > .w-32 { width: 78px; margin-bottom: 2px; }
+            #drawer-card-inspector button { flex-shrink: 0; margin-top: 6px; }
+        }
+        @media (min-width: 1024px) and (orientation: landscape) and (max-height: 760px) {
+            #app-viewport.aspect-16-9 #view-title { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+        }
+
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #E5DAC3; }
         ::-webkit-scrollbar-thumb { background: #B8934A; border-radius: 99px; }
@@ -407,7 +453,7 @@
                 </div>
 
                 <!-- Barre dynamique de rappel des touches -->
-                <div class="w-full max-w-[1040px] mt-2 marble-panel rounded-xl px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-700">
+                <div id="explore-keys" class="w-full max-w-[1040px] mt-2 marble-panel rounded-xl px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-700">
                     <div class="flex flex-wrap items-center gap-3">
                         <span><strong class="text-[#1E3A5F]">Marcher :</strong> <kbd class="px-1.5 py-0.5 bg-white rounded border border-stone-300 font-mono-num">Z Q S D</kbd> / Flèches / Clic</span>
                         <span><strong class="text-amber-800">Interagir :</strong> <kbd class="px-1.5 py-0.5 bg-white rounded border border-stone-300 font-mono-num">E</kbd> / <kbd class="px-1.5 py-0.5 bg-white rounded border border-stone-300 font-mono-num">Espace</kbd></span>
@@ -492,7 +538,7 @@
             <!-- VUE 3 : PRÉPARATION DE MAIN POUR DUEL (SOLO OU 2 JOUEURS)         -->
             <!-- ================================================================= -->
             <section id="view-deckprep" class="hidden w-full marble-panel rounded-2xl p-5 sm:p-6">
-                <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 mb-4 border-b border-[#C5A059]/40">
+                <div id="deckprep-head" class="flex flex-wrap items-center justify-between gap-3 pb-3.5 mb-4 border-b border-[#C5A059]/40">
                     <div>
                         <span id="deckprep-mode-badge" class="text-xs font-bold uppercase tracking-widest text-amber-800">Préparation du Duel</span>
                         <h2 id="deckprep-title" class="font-roman text-2xl font-black text-[#1E3A5F]">Vérifiez votre Main (5 Cartes)</h2>
@@ -511,8 +557,8 @@
                     </div>
                 </div>
 
-                <div class="marble-card-box rounded-2xl p-4 mb-4">
-                    <div class="flex items-center justify-between mb-2.5">
+                <div id="deckprep-chosen" class="marble-card-box rounded-2xl p-4 mb-4">
+                    <div id="deckprep-chosen-bar" class="flex items-center justify-between mb-2.5">
                         <span class="text-xs font-extrabold uppercase text-[#1E3A5F]">Cartes Choisies (<span id="deckprep-count">0</span> / 5)</span>
                         <button id="deckprep-btn-confirm" disabled class="btn-gold px-6 py-2 rounded-xl disabled:opacity-40 font-roman font-black text-xs tracking-wider cursor-pointer">
                             LANCER LE DUEL ➔
@@ -544,7 +590,7 @@
             <!-- VUE 4 : ARÈNE DE DUEL TRIAS                                       -->
             <!-- ================================================================= -->
             <section id="view-duel" class="hidden w-full marble-panel rounded-2xl p-3 sm:p-5 relative">
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[#C5A059]/45">
+                <div id="duel-topbar" class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[#C5A059]/45">
                     <div class="flex items-center gap-2.5">
                         <span id="duel-p1-label" class="px-3 py-1 rounded-xl bg-[#1E3A5F] text-white font-roman font-bold text-xs sm:text-sm shadow">SCAURUS</span>
                         <span id="duel-p1-score" class="font-mono-num text-2xl sm:text-3xl font-black text-[#1E3A5F]">5</span>
@@ -778,7 +824,7 @@
             </div>
 
             <!-- Grille de collection + Inspecteur -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 overflow-hidden">
+            <div id="drawer-body" class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 overflow-hidden">
                 <div id="drawer-cards-grid" class="lg:col-span-8 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5 overflow-y-auto pr-1 max-h-[340px]"></div>
                 <div id="drawer-card-inspector" class="lg:col-span-4 marble-card-box rounded-2xl p-4 flex flex-col items-center justify-center text-center"></div>
             </div>
@@ -1983,8 +2029,23 @@
             }
         }
 
+        /** Progress records: they only grow, and survive a new game or an erased save. */
+        function noteProgress(data) {
+            if (!data) return;
+            const owned = Object.keys(data.collection || {}).filter(id => data.collection[id] > 0).length;
+            const beaten = NPCS.filter(n => data.npcRecords && data.npcRecords[n.id] && data.npcRecords[n.id].w > 0);
+            Salle.best('cards', owned);
+            if (!beaten.length) return;
+            Salle.best('beaten', beaten.length);
+            // Wins recorded before 1.2.0 carry no difficulty.
+            const top = beaten.reduce((a, b) => (b.levelNum > a.levelNum ? b : a));
+            const known = NPCS_MAP[(Salle.stat('strongest', null) || {}).id];
+            if (!known || top.levelNum > known.levelNum) Salle.set('strongest', { id: top.id, level: null });
+        }
+
         function persistGameSave(notify = true) {
             if (!save) return;
+            noteProgress(save);
             try {
                 localStorage.setItem(SAVE_KEY, JSON.stringify(save));
                 if (notify) {
@@ -2079,6 +2140,8 @@
                 p1Hand.className = 'grid grid-cols-5 lg:grid-cols-2 gap-2';
                 p2Hand.className = 'grid grid-cols-5 lg:grid-cols-2 gap-2';
             }
+            // Defined in js/commandes.js, loaded after this script.
+            if (typeof measureLayout === 'function') measureLayout();
         }
 
         /** The mute button and the pause menu slider drive the same output gain (0.8 = original loudness). */

@@ -35,13 +35,30 @@ Les manettes branchées sont toutes lues : à deux, chacun peut prendre la sienn
 
 ## Menu pause
 
-Reprendre, volume des bruitages, difficulté, plein écran, commandes, retour au titre, salle de jeux. Le jeu est figé tant qu'il est ouvert. Le jeu n'a pas de musique.
+Reprendre, volume des bruitages, difficulté, plein écran, records, sauvegarde, commandes, retour au titre, salle de jeux. Le jeu est figé tant qu'il est ouvert. Le jeu n'a pas de musique.
 
 La difficulté règle l'IA des duels : en Facile elle choisit parfois un coup moins bon ; en Normal elle joue comme avant ; en Difficile elle anticipe votre meilleure riposte (elle tient compte de votre main, même cachée).
 
 Dans la boutique et à la préparation de la main, Échap revient en arrière : le menu s'ouvre par le bouton Pause ou par Start.
 
 La partie est sauvegardée dans le navigateur (localStorage). Le jeu s'installe comme application (PWA) et fonctionne hors ligne après une première visite.
+
+## Records
+
+Duels gagnés, nuls et perdus, meilleure série de victoires par difficulté, victoires parfaites (les neuf cases à votre couleur), plus fort duelliste battu, duellistes battus, cartes réunies.
+
+- Seuls les duels solo terminés comptent. Un abandon n'est pas compté, mais il interrompt la série.
+- Si la difficulté change en cours de duel, la victoire compte pour la plus facile utilisée.
+- Les records restent après une nouvelle partie ou l'effacement de la sauvegarde.
+- Une sauvegarde antérieure à la 1.2.0 apporte ses duellistes battus et ses cartes ; les duels et les séries comptent à partir de la 1.2.0.
+
+## Changer d'appareil
+
+Menu pause, « Sauvegarde » : copier un code (ou télécharger un fichier), puis le coller sur l'autre appareil. Le code emporte la partie, les réglages et les records.
+
+## Écrans
+
+Sur les écrans paysage peu hauts (Steam Deck 1280x800, 1280x720), l'exploration, la préparation de la main et le duel s'ajustent à la hauteur, sans défilement de la page.
 
 ## Lancer en local
 

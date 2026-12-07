@@ -265,6 +265,7 @@ function beginDuel() {
         start: { p1: [...p1], p2: [...p2] },
         hands: { p1: p1.map(id => ({ id, origin: 'p1' })), p2: p2.map(id => ({ id, origin: 'p2' })) },
         board: Array(9).fill(null), elements: rollElements(eff.rules),
+        levels: new Set([Salle.difficulty()]),
         turn: Math.random() < 0.5 ? 'p1' : 'p2', selected: null, over: false, busy: false, round: 1, timer: null, pending: null
     };
     prep = null;
@@ -471,6 +472,59 @@ function endRound() {
     finishDuel(s1, s2);
 }
 
+/* ------------------------------------------------------- RECORDS */
+const DIFFICULTIES = ['facile', 'normal', 'difficile'];
+
+/** Changing the difficulty mid-duel: a win counts for the easiest level used. */
+function noteDifficulty(level) {
+    if (isDuelRunning()) duel.levels.add(level);
+}
+const easiestLevel = () => DIFFICULTIES.find(level => duel.levels.has(level)) || 'normal';
+/** A draw, a defeat or a forfeit ends the streak of every level used in the duel. */
+const breakStreaks = () => duel.levels.forEach(level => Salle.set(`streak_${level}`, 0));
+
+/** Records a finished solo duel and returns the lines to show on the end screen. */
+function recordDuel(result) {
+    Salle.add({ win: 'wins', lose: 'losses', draw: 'draws' }[result]);
+    if (result !== 'win') { breakStreaks(); return []; }
+    const lines = [];
+    const level = easiestLevel();
+    const streak = Salle.add(`streak_${level}`);
+    if (Salle.best(`series_${level}`, streak) && streak > 1) lines.push(`Nouveau record ! ${streak} victoires de suite en ${level}.`);
+
+    const npc = duel.npc;
+    const old = Salle.stat('strongest', null);
+    const oldNpc = old && NPCS_MAP[old.id];
+    const harder = oldNpc && npc.levelNum === oldNpc.levelNum && DIFFICULTIES.indexOf(level) > DIFFICULTIES.indexOf(old.level);
+    if (!oldNpc || npc.levelNum > oldNpc.levelNum || harder) {
+        Salle.set('strongest', { id: npc.id, level });
+        // An unknown old difficulty is filled in quietly.
+        if (!harder || old.level) lines.push(`Nouveau record ! Duelliste le plus fort battu : ${npc.name} (${npc.levelStr}, ${level}).`);
+    }
+    if (duel.board.every(c => c.owner === 'p1')) {
+        Salle.add('perfect');
+        lines.push('Victoire parfaite : tout le plateau à votre couleur !');
+    }
+    return lines;
+}
+
+/** Rows of the « Records » screen of the pause menu. */
+function recordRows() {
+    const [wins, draws, losses] = ['wins', 'draws', 'losses'].map(name => Salle.stat(name));
+    const played = wins + draws + losses > 0;
+    const strongest = Salle.stat('strongest', null);
+    const npc = strongest && NPCS_MAP[strongest.id];
+    const outOf = (name, total) => (Salle.stat(name) ? `${Salle.stat(name)} / ${total}` : '-');
+    return [
+        ['Duels gagnés, nuls, perdus', played ? `${wins} / ${draws} / ${losses}` : '-'],
+        ...DIFFICULTIES.map(level => [`Série de victoires, ${level}`, Salle.stat(`series_${level}`) || '-']),
+        ['Victoires parfaites', played ? Salle.stat('perfect') : '-'],
+        ['Plus fort battu', npc ? `${npc.name} (${ROMAN[npc.levelNum]}${strongest.level ? ', ' + strongest.level : ''})` : '-'],
+        ['Duellistes battus', outOf('beaten', NPCS.length)],
+        ['Cartes réunies', outOf('cards', CARDS_DB.length)]
+    ];
+}
+
 /* ------------------------------------------------- FIN ET TRIBUT */
 function tributeCount(winnerScore, loserScore) {
     if (duel.trade === 'one') return 1;
@@ -517,7 +571,8 @@ function finishDuel(s1, s2) {
         save.npcRecords[npc.id] = rec;
         save.porticoUnlocked = beatenCount() >= 1;
 
-        const lines = [];
+        const lines = recordDuel(result).map(text => `<p class="record-line">${text}</p>`);
+        const recordCount = lines.length;
         if (result === 'win') {
             const reward = firstWin ? npc.reward : Math.round(npc.reward * 0.6);
             save.denarii += reward;
@@ -558,7 +613,8 @@ function finishDuel(s1, s2) {
         badge.textContent = `FIN DU DUEL • ${npc.levelStr}`;
         title.textContent = result === 'win' ? 'VICTOIRE !' : (result === 'lose' ? 'DÉFAITE' : 'ÉGALITÉ');
         sub.textContent = `Score : ${s1} à ${s2}`;
-        box.innerHTML = lines.join('') || '<p class="text-xs text-stone-600">Personne ne cède de carte.</p>';
+        if (lines.length === recordCount && result !== 'win') lines.push('<p class="text-xs text-stone-600">Personne ne cède de carte.</p>');
+        box.innerHTML = lines.join('');
         if (result === 'win') sfx.fanfare();
     }
     document.getElementById('duel-end-modal').classList.remove('hidden');
@@ -638,6 +694,8 @@ function applyForfeit() {
     const rec = save.npcRecords[duel.npc.id] || { w: 0, l: 0 };
     rec.l++;
     save.npcRecords[duel.npc.id] = rec;
+    // Not counted in the records, but it must not protect a winning streak.
+    breakStreaks();
     lost.forEach(removeCard);
     ensureMinimumCards();
     persistGameSave(false);
