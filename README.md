@@ -12,7 +12,8 @@ Un jeu de cartes à collectionner façon Triple Triad, dans une académie gréco
 - Règles Ouvert, Identique, Plus, Muraille, Élémentaire, Mort Subite, Aléatoire, avec combos.
 - Règles souples : les lois de chaque salle se modifient, les adversaires gardent leurs favorites (au choix), et les règles s'apprennent auprès des duellistes.
 - Mercatus : paquets, cartes à l'unité (niveaux I à IX), vente des doublons.
-- Mode 2 joueurs sur le même écran.
+- Mode 2 joueurs sur le même écran, avec un écran de passation quand les mains sont cachées.
+- Abandonner un duel solo coûte le tribut convenu, comme une défaite.
 
 ## Commandes
 
@@ -22,10 +23,23 @@ Un jeu de cartes à collectionner façon Triple Triad, dans une académie gréco
 | Parler, interagir | E, Espace, Entrée | A | bouton Interagir |
 | Mes cartes | C ou I | Y | bouton Mes Cartes |
 | Règles | R | X | bandeau |
+| Adversaires | bandeau | LB | bandeau |
+| Carte des salles | bandeau | RB | bandeau |
+| Réglages du jeu (format, pad tactile, délai de l'IA) | bandeau | Select | bandeau |
 | Choisir une carte en duel | 1 à 5, clic | croix puis A | toucher |
 | Fermer, retour | Échap | B | bouton Fermer |
-| Réglages | bandeau | Start | bandeau |
-| Plein écran | F | bouton | bouton |
+| Pause | Échap, bouton Pause | Start | bouton Pause |
+| Plein écran | F | menu pause | bouton |
+
+Les manettes branchées sont toutes lues : à deux, chacun peut prendre la sienne.
+
+## Menu pause
+
+Reprendre, volume des bruitages, difficulté, plein écran, commandes, retour au titre, salle de jeux. Le jeu est figé tant qu'il est ouvert. Le jeu n'a pas de musique.
+
+La difficulté règle l'IA des duels : en Facile elle choisit parfois un coup moins bon ; en Normal elle joue comme avant ; en Difficile elle anticipe votre meilleure riposte (elle tient compte de votre main, même cachée).
+
+Dans la boutique et à la préparation de la main, Échap revient en arrière : le menu s'ouvre par le bouton Pause ou par Start.
 
 La partie est sauvegardée dans le navigateur (localStorage). Le jeu s'installe comme application (PWA) et fonctionne hors ligne après une première visite.
 
@@ -48,6 +62,7 @@ js/sprites.js         personnages vus dans les salles
 js/monde.js           exploration et dialogues
 js/duel.js            préparation, moteur de duel, IA, tribut
 js/boutique.js        Mercatus
+js/socle.js           menu pause commun à la salle de jeux
 js/commandes.js       clavier, manette, tactile, démarrage
 sw.js, manifest.webmanifest, icons/
 outils/               recompilation du CSS

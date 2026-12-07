@@ -1,8 +1,8 @@
 /* Réseau d'abord, cache en secours : la dernière version en ligne gagne toujours. */
-const VERSION = 'trias-1.0.0';
+const VERSION = 'trias-1.1.0';
 const FILES = [
     './', 'index.html', 'css/tailwind.css', 'manifest.webmanifest', 'icons/icon.svg',
-    'js/donnees.js', 'js/illustrations.js', 'js/sprites.js', 'js/monde.js', 'js/duel.js', 'js/boutique.js', 'js/commandes.js'
+    'js/socle.js', 'js/donnees.js', 'js/illustrations.js', 'js/sprites.js', 'js/monde.js', 'js/duel.js', 'js/boutique.js', 'js/commandes.js'
 ];
 
 self.addEventListener('install', (e) => {

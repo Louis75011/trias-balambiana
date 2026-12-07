@@ -2,11 +2,26 @@
  * Moteur d'exploration : décors des salles, déplacements, portails, dialogues,
  * cristal de mémoire et comptoir.
  */
-const OVERLAY_IDS = ['duel-end-modal', 'ragequit-confirm-modal', 'pack-reveal-modal', 'settings-modal', 'rules-modal',
+const OVERLAY_IDS = ['pass-modal', 'duel-end-modal', 'ragequit-confirm-modal', 'pack-reveal-modal', 'settings-modal', 'rules-modal',
     'cards-drawer-modal', 'rivals-modal', 'map-modal', 'npc-modal', 'crystal-modal'];
 
 const isShown = id => !document.getElementById(id).classList.contains('hidden');
 const topOverlay = () => OVERLAY_IDS.find(isShown) || null;
+
+function closeAllWindows() {
+    OVERLAY_IDS.forEach(id => document.getElementById(id).classList.add('hidden'));
+    activeDialogNpc = null;
+}
+
+/* The banner and the touch pad are locked while a dialogue is open (the pause button stays). */
+function syncDialogLock() {
+    const locked = isShown('npc-modal') || isShown('crystal-modal');
+    document.querySelectorAll('#main-header button:not(#btn-header-pause), #virtual-touch-pad button')
+        .forEach(button => { button.inert = locked; });
+}
+['npc-modal', 'crystal-modal'].forEach(id => {
+    new MutationObserver(syncDialogLock).observe(document.getElementById(id), { attributes: true, attributeFilter: ['class'] });
+});
 
 const PLAYER_SPEED = 235;
 const bgCache = {};
@@ -244,6 +259,11 @@ function updateInteraction(zone) {
 }
 
 function worldFrame(ts) {
+    if (Salle.isOpen()) {
+        lastTs = null;
+        worldAnimId = requestAnimationFrame(worldFrame);
+        return;
+    }
     const dt = lastTs === null ? 0 : Math.min(0.05, (ts - lastTs) / 1000);
     lastTs = ts;
     worldTime += dt;

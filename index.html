@@ -77,7 +77,28 @@
             margin: 0 auto;
             transition: max-width 0.25s ease;
         }
-        #app-viewport.aspect-16-9 { max-width: 1280px; }
+        /* 16:9 is a letterboxed stage; narrow or portrait screens keep the automatic layout. */
+        @media (min-width: 900px) and (orientation: landscape) {
+            body:has(#app-viewport.aspect-16-9) { background: #14181f; }
+            #app-viewport.aspect-16-9 {
+                --stage-h: min(100vh - 1.5rem, (100vw - 1.5rem) * 9 / 16);
+                flex: none;
+                max-width: none;
+                width: min(100%, (100vh - 1.5rem) * 16 / 9);
+                height: calc(var(--stage-h));
+                margin: auto;
+                padding: 0.5rem;
+                overflow: auto;
+                border: 3px solid #C5A059;
+                border-radius: 14px;
+                background: radial-gradient(circle at 50% 0%, #F2EBDD 0%, #D9C9AE 60%, #BBA788 100%);
+            }
+            #app-viewport.aspect-16-9 #worldCanvas { max-width: min(100%, (var(--stage-h) - 11.5rem) * 16 / 9); }
+        }
+        /* Versus started from the title has no adventure to browse. */
+        #main-header.from-title .adventure-only { display: none; }
+        [inert] { opacity: 0.45; }
+        body.game-paused * { animation-play-state: paused !important; }
         #app-viewport.aspect-9-16 {
             max-width: 465px;
             border-left: 3px solid #C5A059;
@@ -134,16 +155,16 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="font-roman text-sm sm:text-base font-black text-[#1E3A5F] tracking-wide">TRIAS BALAMBIANA</h1>
-                        <span id="header-zone-badge" class="px-2 py-0.5 rounded-full bg-sky-100 border border-sky-600/40 text-[10px] font-bold text-sky-900">
+                        <span id="header-zone-badge" class="adventure-only px-2 py-0.5 rounded-full bg-sky-100 border border-sky-600/40 text-[10px] font-bold text-sky-900">
                             Niv. I - II · Carrefour
                         </span>
                     </div>
-                    <p id="header-zone-name" class="text-[11px] font-semibold text-stone-600">Forum Centrale (Place Principale)</p>
+                    <p id="header-zone-name" class="adventure-only text-[11px] font-semibold text-stone-600">Forum Centrale (Place Principale)</p>
                 </div>
             </div>
 
             <!-- Boutons d'action rapides accessibles à tout moment -->
-            <div class="flex flex-wrap items-center gap-1.5">
+            <div class="adventure-only flex flex-wrap items-center gap-1.5">
                 <button id="btn-nav-explore" class="btn-gold px-2.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">
                     🏛️ Académie
                 </button>
@@ -169,15 +190,16 @@
 
             <!-- Deniers, Sauvegarde & Réglages -->
             <div class="flex flex-wrap items-center gap-1.5">
-                <div class="px-2.5 py-1 rounded-xl bg-amber-100 border border-[#C5A059] font-mono-num text-xs font-extrabold text-amber-950">
+                <div class="adventure-only px-2.5 py-1 rounded-xl bg-amber-100 border border-[#C5A059] font-mono-num text-xs font-extrabold text-amber-950">
                     🪙 <span id="header-denarii">450</span> D
                 </div>
-                <button id="btn-header-save" class="px-2.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shadow cursor-pointer">
+                <button id="btn-header-save" class="adventure-only px-2.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shadow cursor-pointer">
                     💾 Sauver
                 </button>
-                <button id="btn-open-settings" class="px-2.5 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-bold shadow cursor-pointer">
+                <button id="btn-open-settings" class="adventure-only px-2.5 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-bold shadow cursor-pointer">
                     ⚙️ Réglages
                 </button>
+                <button id="btn-header-pause" class="px-2.5 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-bold shadow cursor-pointer" title="Pause, volume et difficulté" aria-label="Pause">⏸<span class="hidden sm:inline"> Pause</span></button>
                 <button id="btn-header-fullscreen" class="px-2.5 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-bold shadow cursor-pointer" title="Plein écran [F]" aria-label="Plein écran">⛶</button>
             </div>
         </header>
@@ -209,6 +231,8 @@
                     <button id="btn-title-settings" class="px-3 py-1 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-bold cursor-pointer">
                         ⚙️ Réglages & Touches
                     </button>
+                    <button id="btn-title-pause" class="px-3 py-1 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-bold cursor-pointer">⏸ Volume & Difficulté</button>
+                    <button id="btn-title-portal" class="px-3 py-1 rounded-xl bg-[#1E3A5F] hover:bg-sky-900 text-amber-200 text-xs font-bold cursor-pointer">🕹️ Salle de jeux</button>
                     <button id="btn-title-fullscreen" class="px-3 py-1 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-bold cursor-pointer" title="Plein écran [F]">⛶ Plein écran</button>
                 </div>
 
@@ -562,7 +586,7 @@
                     <div class="marble-panel rounded-2xl p-6 max-w-sm w-full text-center shadow-2xl border-2 border-rose-500">
                         <div class="text-3xl mb-2">🏳️</div>
                         <h3 class="font-roman text-lg font-black text-[#9B2226] mb-1">Abandonner le Duel (Rage Quit) ?</h3>
-                        <p id="rq-penalty-desc" class="text-xs text-stone-700 mb-5">En abandonnant un duel officiel, vous subissez une pénalité de 40 Deniers (ou la perte d'une carte non-deck).</p>
+                        <p id="rq-penalty-desc" class="text-xs text-stone-700 mb-5">Abandonner compte comme une défaite : vous cédez le tribut convenu.</p>
                         <div class="flex justify-center gap-3">
                             <button id="rq-btn-cancel" class="px-4 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-xs font-bold text-stone-800 cursor-pointer">Reprendre</button>
                             <button id="rq-btn-confirm" class="px-4 py-2 rounded-xl bg-[#9B2226] hover:bg-red-800 text-xs font-bold text-white cursor-pointer">Confirmer l'Abandon</button>
@@ -679,9 +703,10 @@
 
                 <div class="marble-card-box p-3.5 rounded-2xl space-y-1.5">
                     <h4 class="font-roman font-black text-sm text-emerald-900">4. Fin de Match & Règles d'Échange</h4>
-                    <p><strong>Mort Subite :</strong> En cas d'égalité (5-5), une nouvelle manche démarre aussitôt avec les cartes capturées par chacun.</p>
-                    <p><strong>Aléatoire :</strong> Vos 5 cartes de combat sont tirées au hasard dans votre album.</p>
+                    <p><strong>Mort Subite :</strong> En cas d'égalité (5-5), une nouvelle manche démarre aussitôt avec les cartes capturées par chacun. Quatre manches au maximum : si la quatrième est encore nulle, le duel finit sur une égalité.</p>
+                    <p><strong>Aléatoire :</strong> Chaque camp reçoit 5 cartes au hasard : vous depuis votre album, l'adversaire parmi les cartes des niveaux de son deck (à deux, chacun parmi toutes les cartes).</p>
                     <p><strong>Tribut (Une / Différence / Directe / Totale) :</strong> <em>Une</em> = 1 carte au choix ; <em>Différence</em> = autant de cartes que l'écart de score ; <em>Directe</em> = chaque joueur garde les cartes de sa couleur ; <em>Totale</em> = les 5 cartes adverses ! <em>Amical</em> = rien ne change de main.</p>
+                    <p><strong>Abandon :</strong> compte comme une défaite, le tribut convenu est cédé (<em>Différence</em> : l'écart du moment, au moins 1 carte ; <em>Directe</em> : vos cartes alors retournées, au moins 1 ; <em>Amical</em> : rien).</p>
                     <p><strong>À savoir :</strong> Identique et Plus comparent les chiffres imprimés, sans le bonus élémentaire.</p>
                 </div>
             </div>
@@ -805,21 +830,17 @@
                         <label class="block text-xs font-extrabold uppercase text-[#1E3A5F] mb-2">1. Format d'Écran</label>
                         <div class="grid grid-cols-3 gap-2">
                             <button data-set-aspect="auto" class="set-aspect-btn py-2 px-2 rounded-xl border text-xs font-bold cursor-pointer">Auto</button>
-                            <button data-set-aspect="16-9" class="set-aspect-btn py-2 px-2 rounded-xl border text-xs font-bold cursor-pointer">16:9 Paysage</button>
+                            <button data-set-aspect="16-9" class="set-aspect-btn py-2 px-2 rounded-xl border text-xs font-bold cursor-pointer" title="Cadre 16:9 sur grand écran">16:9 Encadré</button>
                             <button data-set-aspect="9-16" class="set-aspect-btn py-2 px-2 rounded-xl border text-xs font-bold cursor-pointer">9:16 Vertical</button>
                         </div>
                     </div>
 
                     <div class="marble-card-box p-4 rounded-2xl">
-                        <label class="block text-xs font-extrabold uppercase text-[#1E3A5F] mb-2">2. Contrôles & Pad Tactile</label>
-                        <div class="grid grid-cols-3 gap-2 mb-2.5">
-                            <button data-set-input="keyboard" class="set-input-btn py-2 px-2 rounded-xl border text-xs font-bold cursor-pointer">⌨️ Clavier</button>
-                            <button data-set-input="gamepad" class="set-input-btn py-2 px-2 rounded-xl border text-xs font-bold cursor-pointer">🎮 Manette</button>
-                            <button data-set-input="touch" class="set-input-btn py-2 px-2 rounded-xl border text-xs font-bold cursor-pointer">📱 Mobile</button>
-                        </div>
+                        <label class="block text-xs font-extrabold uppercase text-[#1E3A5F] mb-2">2. Pad Tactile</label>
+                        <p class="text-xs text-stone-600 mb-2">Clavier, souris et manette sont reconnus automatiquement.</p>
                         <label class="flex items-center gap-2 text-xs font-semibold text-stone-700 cursor-pointer">
                             <input id="chk-force-vpad" type="checkbox" class="w-4 h-4 accent-[#1E3A5F]">
-                            Afficher le Pad Tactile virtuel sur ordinateur
+                            Toujours afficher le pad tactile (déjà visible sur petit écran et en 9:16)
                         </label>
                     </div>
 
@@ -849,7 +870,8 @@
                                 <li>• <strong>Marcher :</strong> <kbd class="px-1 bg-stone-100 border rounded">Z Q S D</kbd> / Flèches / Clic sur le sol</li>
                                 <li>• <strong>Parler / Cristal / PNJ :</strong> <kbd class="px-1 bg-stone-100 border rounded">E</kbd> / <kbd class="px-1 bg-stone-100 border rounded">Espace</kbd></li>
                                 <li>• <strong>Mes Cartes & Deck :</strong> <kbd class="px-1 bg-stone-100 border rounded">C</kbd> ou <kbd class="px-1 bg-stone-100 border rounded">I</kbd></li>
-                                <li>• <strong>Règles & Lois :</strong> <kbd class="px-1 bg-stone-100 border rounded">R</kbd> | <strong>Fermer :</strong> <kbd class="px-1 bg-stone-100 border rounded">Échap</kbd></li>
+                                <li>• <strong>Règles & Lois :</strong> <kbd class="px-1 bg-stone-100 border rounded">R</kbd> | <strong>Fermer, pause :</strong> <kbd class="px-1 bg-stone-100 border rounded">Échap</kbd></li>
+                                <li>• <strong>Choisir une carte en duel :</strong> <kbd class="px-1 bg-stone-100 border rounded">1</kbd> à <kbd class="px-1 bg-stone-100 border rounded">5</kbd></li>
                             </ul>
                         </div>
                         <div class="p-2.5 rounded-xl bg-white border border-stone-200">
@@ -857,7 +879,9 @@
                             <ul class="space-y-1 text-stone-700">
                                 <li>• <strong>Stick / Croix :</strong> Déplacer Scaurus</li>
                                 <li>• <strong>Bouton A :</strong> Parler / Interagir / Valider</li>
-                                <li>• <strong>Bouton Y :</strong> Ouvrir <em>Mes Cartes</em></li>
+                                <li>• <strong>Bouton Y :</strong> Ouvrir <em>Mes Cartes</em> | <strong>X :</strong> Règles</li>
+                                <li>• <strong>LB :</strong> Adversaires | <strong>RB :</strong> Carte des salles</li>
+                                <li>• <strong>Select :</strong> Ces réglages | <strong>Start :</strong> Pause</li>
                                 <li>• <strong>Bouton B :</strong> Fermer fenêtre</li>
                             </ul>
                         </div>
@@ -874,6 +898,20 @@
         </div>
     </div>
 
+    <!-- Versus : écran de passation, opaque pour cacher la main suivante -->
+    <div id="pass-modal" class="hidden fixed inset-0 flex items-center justify-center p-4 z-50" style="background:#12253C">
+        <div class="marble-panel rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl">
+            <div class="text-4xl mb-2">🤝</div>
+            <h3 id="pass-title" class="font-roman text-xl font-black text-[#1E3A5F] mb-2">Passez l'écran</h3>
+            <p class="text-xs text-stone-700 mb-5">L'autre joueur détourne les yeux.</p>
+            <div class="flex flex-col gap-2.5">
+                <button id="pass-btn-ready" class="btn-gold px-6 py-3 rounded-xl font-roman font-black text-xs tracking-wider cursor-pointer">MONTRER MA MAIN ➔</button>
+                <button id="pass-btn-pause" class="px-4 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-xs font-bold text-stone-800 cursor-pointer">⏸ Pause</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/socle.js"></script>
     <script>
         /**
          * ============================================================================
@@ -884,16 +922,21 @@
             constructor() {
                 this.ctx = null;
                 this.muted = false;
+                this.level = 1;
+                this.master = null;
             }
             init() {
                 if (!this.ctx) {
                     const AC = window.AudioContext || window.webkitAudioContext;
                     this.ctx = new AC();
+                    this.master = this.ctx.createGain();
+                    this.master.gain.value = this.level;
+                    this.master.connect(this.ctx.destination);
                 }
                 if (this.ctx.state === 'suspended') this.ctx.resume();
             }
             tone(f1, f2, dur, type = 'triangle', vol = 0.08, delay = 0) {
-                if (this.muted) return;
+                if (this.muted || !this.level) return;
                 try {
                     this.init();
                     const t = this.ctx.currentTime + delay;
@@ -905,10 +948,14 @@
                     gain.gain.setValueAtTime(vol, t);
                     gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
                     osc.connect(gain);
-                    gain.connect(this.ctx.destination);
+                    gain.connect(this.master);
                     osc.start(t);
                     osc.stop(t + dur);
                 } catch (e) {}
+            }
+            setLevel(level) {
+                this.level = level;
+                if (this.master) this.master.gain.value = level;
             }
             click() { this.tone(587.33, 783.99, 0.07, 'sine', 0.07); }
             stepDoor() { this.tone(330, 494, 0.16, 'triangle', 0.08); }
@@ -1860,15 +1907,22 @@
 
         let settings = loadSettings();
         let save = null;
+        /** True while `save` is the solo adventure (not the scratch one used by Versus from the title). */
+        let adventure = false;
 
         function loadSettings() {
             try {
                 const raw = localStorage.getItem(SETTINGS_KEY);
-                if (raw) return JSON.parse(raw);
+                if (raw) {
+                    const stored = JSON.parse(raw);
+                    // The former "Mobile" input mode only forced the touch pad on.
+                    if (stored.inputMode === 'touch') stored.forceVpad = true;
+                    delete stored.inputMode;
+                    return stored;
+                }
             } catch (e) {}
             return {
                 aspect: 'auto',
-                inputMode: 'keyboard',
                 forceVpad: false,
                 muted: false,
                 aiDelay: 850
@@ -1984,19 +2038,11 @@
                     ? 'set-aspect-btn py-2 px-2 rounded-xl border-2 border-[#1E3A5F] bg-[#1E3A5F] text-white text-xs font-bold cursor-pointer'
                     : 'set-aspect-btn py-2 px-2 rounded-xl border border-stone-300 bg-white text-stone-700 text-xs font-bold cursor-pointer';
             });
-            document.querySelectorAll('.set-input-btn').forEach(btn => {
-                const act = btn.dataset.setInput === settings.inputMode;
-                btn.className = act
-                    ? 'set-input-btn py-2 px-2 rounded-xl border-2 border-[#C5A059] bg-amber-100 text-amber-950 text-xs font-bold cursor-pointer'
-                    : 'set-input-btn py-2 px-2 rounded-xl border border-stone-300 bg-white text-stone-700 text-xs font-bold cursor-pointer';
-            });
-
             document.getElementById('chk-force-vpad').checked = !!settings.forceVpad;
-            sfx.muted = !!settings.muted;
-            document.getElementById('settings-btn-audio').textContent = sfx.muted ? 'Coupé 🔇' : 'Activés 🔊';
+            applyAudio();
             document.getElementById('settings-ai-speed').value = String(settings.aiDelay || 850);
 
-            const showPad = settings.forceVpad || settings.inputMode === 'touch' || settings.aspect === '9-16' || window.innerWidth < 640;
+            const showPad = settings.forceVpad || settings.aspect === '9-16' || window.innerWidth < 640;
             document.getElementById('virtual-touch-pad').classList.toggle('hidden', !showPad);
 
             const container = document.getElementById('duel-layout-container');
@@ -2023,6 +2069,25 @@
             }
         }
 
+        /** The mute button and the pause menu slider drive the same output gain (0.8 = original loudness). */
+        function applyAudio() {
+            const slider = Salle.volume().sfx;
+            sfx.muted = !!settings.muted;
+            sfx.setLevel(sfx.muted ? 0 : slider / 0.8);
+            document.getElementById('settings-btn-audio').textContent =
+                sfx.muted ? 'Coupé 🔇' : (slider ? 'Activés 🔊' : 'Volume à zéro 🔇');
+        }
+        let lastSfxSlider = null;
+        function onSfxSlider(level) {
+            // Moving the slider is a request to hear something again.
+            if (lastSfxSlider !== null && level > 0 && level !== lastSfxSlider && settings.muted) {
+                settings.muted = false;
+                saveSettings();
+            }
+            lastSfxSlider = level;
+            applyAudio();
+        }
+
         function openSettingsModal() { sfx.click(); document.getElementById('settings-modal').classList.remove('hidden'); }
         function closeSettingsModal() { sfx.click(); document.getElementById('settings-modal').classList.add('hidden'); }
         document.getElementById('btn-open-settings').onclick = openSettingsModal;
@@ -2035,21 +2100,19 @@
         document.querySelectorAll('.set-aspect-btn').forEach(btn => {
             btn.onclick = () => { settings.aspect = btn.dataset.setAspect; sfx.click(); saveSettings(); };
         });
-        document.querySelectorAll('.set-input-btn').forEach(btn => {
-            btn.onclick = () => { settings.inputMode = btn.dataset.setInput; sfx.click(); saveSettings(); };
-        });
         document.getElementById('chk-force-vpad').onchange = (e) => { settings.forceVpad = e.target.checked; saveSettings(); };
         document.getElementById('settings-btn-audio').onclick = () => { settings.muted = !settings.muted; saveSettings(); if (!settings.muted) sfx.click(); };
         document.getElementById('settings-ai-speed').onchange = (e) => { settings.aiDelay = parseInt(e.target.value, 10) || 850; saveSettings(); };
-        document.getElementById('settings-btn-reset').onclick = () => {
-            if (!confirm('Effacer définitivement la sauvegarde ?')) return;
-            localStorage.removeItem(SAVE_KEY);
-            save = createInitialSave();
-            persistGameSave(false);
+        document.getElementById('settings-btn-reset').onclick = async () => {
+            if (!(await Salle.confirm('Effacer définitivement la sauvegarde ?', { ok: 'Effacer' }))) return;
+            closeDuel();
+            prep = null;
             closeSettingsModal();
-            showToast('Sauvegarde réinitialisée.');
+            save = null;
+            adventure = false;
+            localStorage.removeItem(SAVE_KEY);
+            showToast('Sauvegarde effacée.');
             switchView('title');
-            document.getElementById('btn-start-continue').classList.add('hidden');
         };
 
         function drawNpcPortraitCanvas(canvasEl, npc) {
@@ -2133,6 +2196,10 @@
                 stopWorldLoop();
             }
             if (viewName === 'shop') renderShopView();
+            if (viewName === 'title') {
+                adventure = false;
+                document.getElementById('btn-start-continue').classList.toggle('hidden', !loadGameSave());
+            }
             refreshHeaderTelemetry();
             applySettingsToUI();
         }
@@ -2142,9 +2209,10 @@
         document.getElementById('btn-header-save').onclick = () => persistGameSave(true);
 
         // Boutons Écran Titre
-        document.getElementById('btn-start-new').onclick = () => {
-            if (loadGameSave() && !confirm('Commencer une nouvelle partie effacera votre sauvegarde. Continuer ?')) return;
+        document.getElementById('btn-start-new').onclick = async () => {
+            if (loadGameSave() && !(await Salle.confirm('Commencer une nouvelle partie effacera votre sauvegarde. Continuer ?', { ok: 'Nouvelle partie' }))) return;
             save = createInitialSave();
+            adventure = true;
             persistGameSave(false);
             sfx.stepDoor();
             switchView('explore');
@@ -2153,6 +2221,7 @@
             const loaded = loadGameSave();
             if (loaded) {
                 save = loaded;
+                adventure = true;
                 sfx.stepDoor();
                 switchView('explore');
             }

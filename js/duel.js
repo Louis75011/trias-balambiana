@@ -57,7 +57,8 @@ function resetPrepHand() {
 }
 
 function openPrep(config) {
-    prep = Object.assign({ player: 1, chosen: [], p1Deck: null }, config);
+    const origin = currentView() === 'title' ? 'title' : 'explore';
+    prep = Object.assign({ player: 1, chosen: [], p1Deck: null, origin }, config);
     resetPrepHand();
     document.getElementById('deckprep-filter-lvl').value = 'all';
     switchView('deckprep');
@@ -99,6 +100,7 @@ function renderDeckPrep() {
     document.getElementById('deckprep-btn-confirm').disabled = prep.chosen.length !== 5;
     document.getElementById('deckprep-btn-confirm').textContent = !solo && prep.player === 1 ? 'AU JOUEUR 2 ➔' : 'LANCER LE DUEL ➔';
     document.getElementById('deckprep-btn-auto').disabled = prep.random;
+    document.getElementById('deckprep-btn-auto').textContent = solo ? '⚡ Deck Auto Optimal' : '🎲 Main au hasard (Niv. IV à VII)';
 
     document.getElementById('deckprep-slots').innerHTML = Array.from({ length: 5 }, (_, i) => {
         const id = prep.chosen[i];
@@ -135,7 +137,12 @@ function prepRemove(i) {
 }
 
 document.getElementById('deckprep-filter-lvl').onchange = renderDeckPrep;
-document.getElementById('deckprep-btn-cancel').onclick = () => { sfx.click(); prep = null; switchView('explore'); };
+document.getElementById('deckprep-btn-cancel').onclick = () => {
+    sfx.click();
+    const origin = prep ? prep.origin : 'explore';
+    prep = null;
+    switchView(origin);
+};
 document.getElementById('deckprep-btn-auto').onclick = () => {
     if (prep.random) return;
     prep.chosen = prep.mode === 'solo' ? bestFive(ownedList()) : shuffle(CARDS_DB.filter(c => c.lvl >= 4 && c.lvl <= 7)).slice(0, 5).map(c => c.id);
@@ -150,12 +157,31 @@ document.getElementById('deckprep-btn-confirm').onclick = () => {
         prep.player = 2;
         resetPrepHand();
         renderDeckPrep();
-        showToast('Passez l\'écran au Joueur 2.');
+        showPassScreen(2);
         return;
     }
     if (prep.mode === 'solo' && !prep.random) save.activeDeck = [...prep.chosen];
     beginDuel();
 };
+
+/* ------------------------------------------- VERSUS : PASSATION */
+let passThen = null;
+
+function showPassScreen(player, then = null) {
+    passThen = then;
+    document.getElementById('pass-title').textContent = `Passez l'écran au Joueur ${player}`;
+    document.getElementById('pass-modal').classList.remove('hidden');
+    if (readPads()) setPadFocus(document.getElementById('pass-btn-ready'));
+}
+
+document.getElementById('pass-btn-ready').onclick = () => {
+    document.getElementById('pass-modal').classList.add('hidden');
+    const then = passThen;
+    passThen = null;
+    sfx.click();
+    if (then) then();
+};
+document.getElementById('pass-btn-pause').onclick = () => Salle.open();
 
 /* -------------------------------------------------------- MOTEUR */
 const SIDES = [
@@ -233,13 +259,13 @@ function beginDuel() {
     const solo = prep.mode === 'solo';
     const npc = solo ? NPCS_MAP[prep.npcId] : null;
     const p1 = solo ? prep.chosen : prep.p1Deck;
-    const p2 = solo ? npc.deck : prep.chosen;
+    const p2 = solo ? (prep.random ? drawNpcHand(npc) : npc.deck) : prep.chosen;
     duel = {
-        mode: prep.mode, npc, rules: eff.rules, trade: eff.trade,
+        mode: prep.mode, origin: prep.origin, veiled: false, npc, rules: eff.rules, trade: eff.trade,
         start: { p1: [...p1], p2: [...p2] },
         hands: { p1: p1.map(id => ({ id, origin: 'p1' })), p2: p2.map(id => ({ id, origin: 'p2' })) },
         board: Array(9).fill(null), elements: rollElements(eff.rules),
-        turn: Math.random() < 0.5 ? 'p1' : 'p2', selected: null, over: false, busy: false, round: 1, timers: [], pending: null
+        turn: Math.random() < 0.5 ? 'p1' : 'p2', selected: null, over: false, busy: false, round: 1, timer: null, pending: null
     };
     prep = null;
     document.getElementById('duel-end-modal').classList.add('hidden');
@@ -247,8 +273,29 @@ function beginDuel() {
     document.getElementById('duel-event-banner').classList.add('hidden');
     document.getElementById('btn-duel-ragequit').textContent = solo ? '🏳️ Rage Quit' : '🚪 Quitter';
     switchView('duel');
+    startTurn(`${playerName(duel.turn)} COMMENCE`);
+}
+
+/** Under « Aléatoire » the opponent also draws, among the levels of its own deck. */
+function drawNpcHand(npc) {
+    const levels = npc.deck.map(id => CARDS_MAP[id].lvl);
+    const low = Math.min(...levels), high = Math.max(...levels);
+    return shuffle(CARDS_DB.filter(c => c.lvl >= low && c.lvl <= high)).slice(0, 5).map(c => c.id);
+}
+
+/** Shows the new turn; in Versus with hidden hands, only after the device has been passed. */
+function startTurn(banner) {
+    duel.veiled = duel.mode === 'versus' && !duel.rules.includes('open');
     renderDuel();
-    flashBanner(`${playerName(duel.turn)} COMMENCE`);
+    if (duel.veiled) {
+        showPassScreen(duel.turn === 'p1' ? 1 : 2, () => {
+            duel.veiled = false;
+            renderDuel();
+            if (banner) flashBanner(banner);
+        });
+        return;
+    }
+    if (banner) flashBanner(banner);
     maybeAiTurn();
 }
 
@@ -257,7 +304,23 @@ const playerName = side => {
     return side === 'p1' ? 'SCAURUS' : duel.npc.name.toUpperCase();
 };
 const scoreOf = side => duel.board.filter(c => c && c.owner === side).length + duel.hands[side].length;
-const later = (fn, ms) => { duel.timers.push(setTimeout(fn, ms)); };
+/** Duel delays only run while nothing covers the board (pause menu, game window, hidden tab). */
+const duelFrozen = () => Salle.isOpen() || document.hidden || !!topOverlay();
+
+function later(fn, ms) {
+    const owner = duel;
+    let left = ms;
+    let last = performance.now();
+    const tick = () => {
+        if (duel !== owner) return;
+        const now = performance.now();
+        if (!duelFrozen()) left -= now - last;
+        last = now;
+        if (left <= 0) fn();
+        else owner.timer = setTimeout(tick, Math.max(10, Math.min(60, left)));
+    };
+    owner.timer = setTimeout(tick, Math.min(60, ms));
+}
 
 function flashBanner(text) {
     const b = document.getElementById('duel-event-banner');
@@ -293,7 +356,7 @@ function renderDuel(flipped = []) {
 
     ['p1', 'p2'].forEach(side => {
         const myTurn = duel.turn === side;
-        const visible = solo ? (side === 'p1' || duel.rules.includes('open')) : (myTurn || duel.rules.includes('open'));
+        const visible = solo ? (side === 'p1' || duel.rules.includes('open')) : ((myTurn && !duel.veiled) || duel.rules.includes('open'));
         const playable = myTurn && (!solo || side === 'p1');
         document.getElementById(`duel-${side}-hand`).innerHTML = duel.hands[side].map((h, i) => {
             if (!visible) {
@@ -335,8 +398,7 @@ function playCard(side, handIndex, cellIndex) {
         if (duel.board.every(Boolean)) { endRound(); return; }
         duel.turn = side === 'p1' ? 'p2' : 'p1';
         duel.busy = false;
-        renderDuel();
-        maybeAiTurn();
+        startTurn();
     }, events.length ? 850 : 420);
 }
 
@@ -349,8 +411,25 @@ function maybeAiTurn() {
     }, settings.aiDelay || 850);
 }
 
+/** Most cards the player could flip by answering on this board. */
+function bestReplyFlips(board) {
+    let best = 0;
+    duel.hands.p1.forEach(h => {
+        const card = CARDS_MAP[h.id];
+        board.forEach((occupied, cell) => {
+            if (occupied) return;
+            const sim = [...board];
+            sim[cell] = { card, owner: 'p1', mod: elementMod(card, duel.elements[cell]) };
+            best = Math.max(best, resolveCaptures(sim, cell, duel.rules).flipped.length);
+        });
+    });
+    return best;
+}
+
 function chooseAiMove() {
     const level = duel.npc.levelNum;
+    const difficulty = Salle.difficulty();
+    const hard = difficulty === 'difficile';
     const moves = [];
     duel.hands.p2.forEach((h, hi) => {
         const card = CARDS_MAP[h.id];
@@ -361,11 +440,17 @@ function chooseAiMove() {
             const { flipped } = resolveCaptures(sim, cell, duel.rules);
             let score = flipped.length * 10 + sim[cell].mod * 2 - cardPower(card) * 0.1;
             neighbours(cell).forEach(a => { if (a.j !== null && !sim[a.j]) score -= (10 - sideValue(sim[cell], a.d)) * 0.5 * Math.min(1, level / 6); });
-            moves.push({ h: hi, cell, score: score + Math.random() * (11 - level) * 1.4 });
+            if (hard) score -= bestReplyFlips(sim) * 5;
+            moves.push({ h: hi, cell, score: score + Math.random() * (11 - level) * (hard ? 0.8 : 1.4) });
         });
     });
-    if (level <= 2 && Math.random() < 0.3) return moves[Math.floor(Math.random() * moves.length)];
-    return moves.sort((a, b) => b.score - a.score)[0];
+    if (!hard && level <= 2 && Math.random() < 0.3) return moves[Math.floor(Math.random() * moves.length)];
+    moves.sort((a, b) => b.score - a.score);
+    // Easy: now and then settle for a move from the upper half that is not the best one.
+    if (difficulty === 'facile' && moves.length > 1 && Math.random() < 0.4) {
+        return moves[1 + Math.floor(Math.random() * Math.ceil((moves.length - 1) / 2))];
+    }
+    return moves[0];
 }
 
 function endRound() {
@@ -379,10 +464,8 @@ function endRound() {
         duel.round++;
         duel.turn = Math.random() < 0.5 ? 'p1' : 'p2';
         duel.busy = false;
-        renderDuel();
-        flashBanner('MORT SUBITE !');
         sfx.combo();
-        maybeAiTurn();
+        startTurn('MORT SUBITE !');
         return;
     }
     finishDuel(s1, s2);
@@ -417,7 +500,6 @@ function finishDuel(s1, s2) {
     const ok = document.getElementById('duel-end-btn-ok');
     ok.disabled = false;
     const result = s1 > s2 ? 'win' : (s1 < s2 ? 'lose' : 'draw');
-    duel.rules.forEach(r => { if (!save.learned.includes(r)) save.learned.push(r); });
 
     if (duel.mode === 'versus') {
         badge.textContent = 'FIN DU DUEL À DEUX';
@@ -425,6 +507,7 @@ function finishDuel(s1, s2) {
         sub.textContent = `Score : ${s1} à ${s2}`;
         box.innerHTML = '<p class="text-xs text-stone-600">Duel amical : aucune carte ne change de main.</p>';
     } else {
+        duel.rules.forEach(r => { if (!save.learned.includes(r)) save.learned.push(r); });
         const npc = duel.npc;
         const before = Object.keys(ZONE_GATES).filter(isZoneUnlocked);
         const rec = save.npcRecords[npc.id] || { w: 0, l: 0 };
@@ -520,8 +603,10 @@ function settleTribute() {
 
 function closeDuel() {
     settleTribute();
-    if (duel) duel.timers.forEach(clearTimeout);
+    if (duel) clearTimeout(duel.timer);
     duel = null;
+    passThen = null;
+    document.getElementById('pass-modal').classList.add('hidden');
     document.getElementById('duel-end-modal').classList.add('hidden');
     document.getElementById('ragequit-confirm-modal').classList.add('hidden');
 }
@@ -529,42 +614,62 @@ function closeDuel() {
 document.getElementById('duel-end-btn-ok').onclick = () => {
     if (duel && duel.pending && duel.pending.picked.length < duel.pending.count) return;
     sfx.click();
+    const origin = duel ? duel.origin : 'explore';
     closeDuel();
-    switchView('explore');
+    switchView(origin);
 };
 
 /* ------------------------------------------------------ ABANDON */
+/** Cards ceded when giving up now: the agreed tribute, as for a defeat. */
+function forfeitLoss() {
+    if (duel.mode !== 'solo' || duel.trade === 'none') return [];
+    const best = bestFive(duel.start.p1);
+    if (duel.trade === 'direct') {
+        const { lost } = directSwaps();
+        return lost.length ? lost : best.slice(0, 1);
+    }
+    return best.slice(0, tributeCount(scoreOf('p2'), scoreOf('p1')));
+}
+
+const cardNames = ids => ids.map(id => CARDS_MAP[id].name).join(', ');
+
+function applyForfeit() {
+    const lost = forfeitLoss();
+    const rec = save.npcRecords[duel.npc.id] || { w: 0, l: 0 };
+    rec.l++;
+    save.npcRecords[duel.npc.id] = rec;
+    lost.forEach(removeCard);
+    ensureMinimumCards();
+    persistGameSave(false);
+    return lost;
+}
+
 function askRageQuit() {
     if (!isDuelRunning()) return;
-    document.getElementById('rq-penalty-desc').textContent = duel.mode === 'solo'
-        ? 'En abandonnant un duel officiel, vous subissez une pénalité de 40 Deniers (ou la perte d\'une carte hors deck).'
-        : 'Duel amical : quitter ne coûte rien.';
+    let text = 'Duel amical : quitter ne coûte rien.';
+    if (duel.mode === 'solo') {
+        const lost = forfeitLoss();
+        text = 'Abandonner compte comme une défaite. ' + (lost.length
+            ? `Tribut convenu (${TRADE_NAMES[duel.trade]}) : vous cédez ${cardNames(lost)}.`
+            : 'Tribut Amical : aucune carte à céder.');
+    }
+    document.getElementById('rq-penalty-desc').textContent = text;
     document.getElementById('ragequit-confirm-modal').classList.remove('hidden');
 }
 
 document.getElementById('btn-duel-ragequit').onclick = askRageQuit;
 document.getElementById('rq-btn-cancel').onclick = () => document.getElementById('ragequit-confirm-modal').classList.add('hidden');
 document.getElementById('rq-btn-confirm').onclick = () => {
-    if (duel && duel.mode === 'solo') {
-        const rec = save.npcRecords[duel.npc.id] || { w: 0, l: 0 };
-        rec.l++;
-        save.npcRecords[duel.npc.id] = rec;
-        if (save.denarii >= 40) {
-            save.denarii -= 40;
-            showToast('Abandon : -40 Deniers.');
-        } else {
-            const spare = ownedList().filter(id => !save.activeDeck.includes(id));
-            if (spare.length) {
-                const id = spare[Math.floor(Math.random() * spare.length)];
-                removeCard(id);
-                showToast(`Abandon : vous perdez ${CARDS_MAP[id].name}.`);
-            }
-        }
-        persistGameSave(false);
+    const origin = duel ? duel.origin : 'explore';
+    if (isDuelRunning() && duel.mode === 'solo') {
+        const lost = applyForfeit();
+        showToast(lost.length ? `Abandon : vous cédez ${cardNames(lost)}.` : 'Abandon : défaite enregistrée.');
     }
     closeDuel();
-    switchView('explore');
+    switchView(origin);
 };
+
+const versusFromTitle = () => !!((prep && prep.origin === 'title') || (duel && duel.origin === 'title'));
 
 // Pendant un duel, quitter la vue passe par la confirmation d'abandon.
 const rawSwitchView = switchView;
@@ -575,4 +680,5 @@ switchView = function (viewName) {
     }
     if (duel && duel.over && viewName !== 'duel') closeDuel();
     rawSwitchView(viewName);
+    document.getElementById('main-header').classList.toggle('from-title', versusFromTitle());
 };

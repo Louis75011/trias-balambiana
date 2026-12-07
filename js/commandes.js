@@ -2,7 +2,7 @@
  * Clavier, pad tactile, manette (y compris navigation des menus), plein écran,
  * version, mode hors ligne et démarrage.
  */
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 
 const currentView = () => VIEWS.find(v => isShown(`view-${v}`)) || 'title';
 const exploring = () => currentView() === 'explore' && !topOverlay();
@@ -10,7 +10,7 @@ const exploring = () => currentView() === 'explore' && !topOverlay();
 /** Ferme la fenêtre du dessus, ou revient en arrière depuis la vue en cours. */
 function closeTopLayer() {
     const top = topOverlay();
-    if (top === 'duel-end-modal') return;
+    if (top === 'duel-end-modal' || top === 'pass-modal') return;
     if (top === 'npc-modal') { closeNpcDialog(); return; }
     if (top === 'rules-modal') { closeRulesModal(); return; }
     if (top === 'cards-drawer-modal') { closeCardsDrawer(); return; }
@@ -38,7 +38,7 @@ window.addEventListener('keydown', (e) => {
     const view = currentView();
 
     if (key === 'f') { toggleFullscreen(); return; }
-    if ((key === 'c' || key === 'i') && view !== 'title' && view !== 'duel') {
+    if ((key === 'c' || key === 'i') && view !== 'title' && view !== 'duel' && !versusFromTitle()) {
         if (top === 'cards-drawer-modal') closeCardsDrawer(); else if (!top) openCardsDrawer();
         return;
     }
@@ -46,13 +46,15 @@ window.addEventListener('keydown', (e) => {
         if (top === 'rules-modal') closeRulesModal(); else if (!top) openRulesModal();
         return;
     }
-    if (top === 'duel-end-modal' && (e.code === 'Space' || key === 'enter')) {
+    if ((top === 'duel-end-modal' || top === 'pass-modal') && (e.code === 'Space' || key === 'enter')) {
         e.preventDefault();
-        document.getElementById('duel-end-btn-ok').click();
+        if (!e.repeat) document.getElementById(top === 'pass-modal' ? 'pass-btn-ready' : 'duel-end-btn-ok').click();
         return;
     }
-    if (view === 'duel' && !top && isDuelRunning() && /^[1-5]$/.test(e.key)) {
-        const i = Number(e.key) - 1;
+    // Physical key codes: on AZERTY the digit row types symbols without Shift.
+    const digit = /^(?:Digit|Numpad)([1-5])$/.exec(e.code);
+    if (view === 'duel' && !top && isDuelRunning() && digit) {
+        const i = Number(digit[1]) - 1;
         if (duel.hands[duel.turn][i]) duelSelect(duel.turn, i);
         return;
     }
@@ -66,7 +68,14 @@ window.addEventListener('keydown', (e) => {
     }
 });
 window.addEventListener('keyup', (e) => { delete wKeys[e.code]; });
-window.addEventListener('blur', () => { wKeys = {}; });
+window.addEventListener('blur', releaseInputs);
+
+/** Forget held keys, touches and stick, so nothing keeps walking after a pause or a focus loss. */
+function releaseInputs() {
+    wKeys = {};
+    vPadDir = { up: false, down: false, left: false, right: false };
+    gpStick = { x: 0, y: 0 };
+}
 
 /* --------------------------------------------------------- PAD TACTILE */
 document.querySelectorAll('.vpad-dir').forEach(btn => {
@@ -134,20 +143,37 @@ function movePadFocus(dx, dy) {
     if (best) setPadFocus(best);
 }
 
+/** Every connected pad is merged, so either player can use their own in Versus. */
+function readPads() {
+    const pads = (navigator.getGamepads ? [...navigator.getGamepads()] : []).filter(p => p && p.connected);
+    if (!pads.length) return null;
+    const buttons = [];
+    const axes = [0, 0];
+    pads.forEach(pad => {
+        pad.buttons.forEach((b, i) => { buttons[i] = buttons[i] || b.pressed; });
+        [0, 1].forEach(i => { if (Math.abs(pad.axes[i] || 0) > Math.abs(axes[i])) axes[i] = pad.axes[i]; });
+    });
+    return { buttons, axes };
+}
+
 function pollGamepadInput() {
-    const pads = navigator.getGamepads ? [...navigator.getGamepads()] : [];
-    const gp = pads.find(p => p && p.connected);
     requestAnimationFrame(pollGamepadInput);
+    const gp = readPads();
     gpStick = { x: 0, y: 0 };
     if (!gp) { gpPrevBtn = []; return; }
+    // The common menu reads the pads itself.
+    if (Salle.isOpen()) { gpPrevBtn = gp.buttons; return; }
 
-    const held = i => !!(gp.buttons[i] && gp.buttons[i].pressed);
+    const held = i => !!gp.buttons[i];
     const pressed = i => held(i) && !gpPrevBtn[i];
-    const axis = i => Math.abs(gp.axes[i] || 0) > 0.28 ? gp.axes[i] : 0;
+    const axis = i => Math.abs(gp.axes[i]) > 0.28 ? gp.axes[i] : 0;
     const dirX = (held(15) ? 1 : 0) - (held(14) ? 1 : 0) || axis(0);
     const dirY = (held(13) ? 1 : 0) - (held(12) ? 1 : 0) || axis(1);
 
-    if (pressed(9)) { if (topOverlay() === 'settings-modal') closeSettingsModal(); else if (!topOverlay()) openSettingsModal(); }
+    // Select: the game's own settings window (Start is the pause menu).
+    if (pressed(8) && !versusFromTitle()) {
+        if (topOverlay() === 'settings-modal') closeSettingsModal(); else if (!topOverlay()) openSettingsModal();
+    }
 
     if (exploring()) {
         setPadFocus(null);
@@ -155,6 +181,8 @@ function pollGamepadInput() {
         if (pressed(0) && currentActionFn) currentActionFn();
         if (pressed(3)) openCardsDrawer();
         if (pressed(2)) openRulesModal();
+        if (pressed(4)) openRivalsModal();
+        if (pressed(5)) openMapModal();
     } else {
         const now = performance.now();
         if (!dirX && !dirY) navRepeatAt = 0;
@@ -169,8 +197,63 @@ function pollGamepadInput() {
         }
         if (pressed(1)) closeTopLayer();
     }
-    gpPrevBtn = gp.buttons.map(b => b.pressed);
+    gpPrevBtn = gp.buttons;
 }
+
+/* ------------------------------------------------- PAUSE ET RÉGLAGES */
+/** Back to the title: a running solo duel is forfeited, the adventure is stored. */
+function returnToTitle() {
+    if (isDuelRunning() && duel.mode === 'solo') applyForfeit();
+    closeDuel();
+    if (adventure) persistGameSave(false);
+    closeAllWindows();
+    prep = null;
+    switchView('title');
+}
+
+const noWindowButPass = () => !topOverlay() || topOverlay() === 'pass-modal';
+
+Salle.init({
+    id: 'trias-balambiana',
+    music: false,
+    sfx: true,
+    onVolume: ({ sfx: level }) => onSfxSlider(level),
+    difficulty: true,
+    controls: [
+        ['Marcher', 'ZQSD, flèches, clic', 'Stick, croix'],
+        ['Parler, interagir', 'E, Espace, Entrée', 'A'],
+        ['Mes cartes', 'C ou I', 'Y'],
+        ['Règles', 'R', 'X'],
+        ['Adversaires', 'Bandeau', 'LB'],
+        ['Carte des salles', 'Bandeau', 'RB'],
+        ['Réglages du jeu', 'Bandeau', 'Select'],
+        ['Choisir une carte en duel', '1 à 5, clic', 'Croix puis A'],
+        ['Abandonner un duel', 'Bouton Rage Quit', 'B'],
+        ['Fermer, retour', 'Échap', 'B'],
+        ['Plein écran', 'F', 'Ce menu'],
+        ['Pause', 'Échap', 'Start']
+    ],
+    onPause: () => {
+        releaseInputs();
+        wClickDest = null;
+        document.body.classList.add('game-paused');
+        if (sfx.ctx && sfx.ctx.state === 'running') sfx.ctx.suspend();
+    },
+    onResume: () => {
+        document.body.classList.remove('game-paused');
+        if (sfx.ctx && sfx.ctx.state === 'suspended') sfx.ctx.resume();
+    },
+    onTitle: returnToTitle,
+    onLeave: returnToTitle,
+    leaveWarning: 'Cartes, deniers, salles et règles sont sauvegardés. Un duel en cours ne l\'est pas : en solo, le quitter compte comme un abandon (tribut convenu cédé).',
+    // Shop and hand selection are screens that Escape leaves, so it does not open the menu there.
+    canOpenByKey: () => topOverlay() === 'pass-modal' || (!topOverlay() && !['shop', 'deckprep'].includes(currentView())),
+    canOpenByPad: noWindowButPass,
+    button: false
+});
+document.getElementById('btn-header-pause').onclick = () => Salle.open();
+document.getElementById('btn-title-pause').onclick = () => Salle.open();
+document.getElementById('btn-title-portal').onclick = () => Salle.goPortal();
 
 /* ------------------------------------------------------------ DÉMARRAGE */
 document.getElementById('btn-title-fullscreen').onclick = toggleFullscreen;
