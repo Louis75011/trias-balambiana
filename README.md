@@ -1,6 +1,6 @@
 # Trias Balambiana : Ordo Semina
 
-**[Jouer en ligne](https://louis75011.github.io/trias-balambiana/)**
+**[Jouer en ligne](https://trias-balambiana.vercel.app)** - miroir sur [GitHub Pages](https://louis75011.github.io/trias-balambiana/)
 
 Un jeu de cartes à collectionner façon Triple Triad, dans une académie gréco-latine à explorer. Hommage amateur, gratuit et non officiel aux jeux de rôle de la fin des années 90.
 
@@ -55,7 +55,7 @@ outils/               recompilation du CSS
 
 ## Mettre à jour
 
-Le site est servi par GitHub Pages depuis la branche `main` : un `git push` le redéploie. Si de nouvelles classes Tailwind apparaissent, lancer d'abord `sh outils/construire-css.sh`. À chaque version, incrémenter `VERSION` dans `js/commandes.js` et `sw.js`.
+Vercel et GitHub Pages servent la branche `main` : un `git push` les redéploie tous les deux. Si de nouvelles classes Tailwind apparaissent, lancer d'abord `sh outils/construire-css.sh`. À chaque version, incrémenter `VERSION` dans `js/commandes.js` et `sw.js`.
 
 ## Crédits et licence
 
