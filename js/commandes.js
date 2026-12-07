@@ -244,6 +244,7 @@ Salle.init({
         if (sfx.ctx && sfx.ctx.state === 'suspended') sfx.ctx.resume();
     },
     onTitle: returnToTitle,
+    canTitle: () => document.getElementById('view-title').classList.contains('hidden'),
     onLeave: returnToTitle,
     leaveWarning: 'Cartes, deniers, salles et règles sont sauvegardés. Un duel en cours ne l\'est pas : en solo, le quitter compte comme un abandon (tribut convenu cédé).',
     // Shop and hand selection are screens that Escape leaves, so it does not open the menu there.
