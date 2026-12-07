@@ -15,6 +15,15 @@ Un jeu de cartes à collectionner façon Triple Triad, dans une académie gréco
 - Mode 2 joueurs sur le même écran, avec un écran de passation quand les mains sont cachées.
 - Abandonner un duel solo coûte le tribut convenu, comme une défaite.
 
+## Comment jouer
+
+1. Dans l'Académie, approchez un duelliste (ou touchez-le) et choisissez « Défier au Trias ».
+2. En duel, choisissez une carte de votre main, puis une case libre du plateau 3x3.
+3. Chaque carte a un chiffre par côté (A vaut 10). Un chiffre plus fort que celui qu'il touche prend la carte adverse, au moment de la pose.
+4. Quand les neuf cases sont pleines, le plus de cartes à sa couleur l'emporte, carte restée en main comprise. Une défaite peut coûter une carte.
+
+À la première exploration, au premier duel et au premier duel à deux, quelques bulles montrent ces gestes sur l'écran, avec les commandes de l'appareil utilisé. Le jeu est figé pendant ce temps. Elles se passent d'un bouton. « Comment jouer » sur l'écran titre présente le jeu et les fait revenir à la partie suivante ; « Comment jouer » dans le menu pause les rejoue pour l'écran en cours.
+
 ## Commandes
 
 | Action | Clavier / souris | Manette | Tactile |
@@ -35,7 +44,7 @@ Les manettes branchées sont toutes lues : à deux, chacun peut prendre la sienn
 
 ## Menu pause
 
-Reprendre, volume des bruitages, difficulté, plein écran, records, sauvegarde, commandes, retour au titre, salle de jeux. Le jeu est figé tant qu'il est ouvert. Le jeu n'a pas de musique.
+Reprendre, comment jouer, volume des bruitages, difficulté, plein écran, records, sauvegarde, commandes, retour au titre, salle de jeux. Le jeu est figé tant qu'il est ouvert. Le jeu n'a pas de musique.
 
 La difficulté règle l'IA des duels : en Facile elle choisit parfois un coup moins bon ; en Normal elle joue comme avant ; en Difficile elle anticipe votre meilleure riposte (elle tient compte de votre main, même cachée).
 
@@ -80,6 +89,7 @@ js/monde.js           exploration et dialogues
 js/duel.js            préparation, moteur de duel, IA, tribut
 js/boutique.js        Mercatus
 js/socle.js           menu pause commun à la salle de jeux
+js/guide.js           bulles d'aide à l'écran
 js/commandes.js       clavier, manette, tactile, démarrage
 sw.js, manifest.webmanifest, icons/
 outils/               recompilation du CSS

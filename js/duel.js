@@ -287,17 +287,21 @@ function drawNpcHand(npc) {
 /** Shows the new turn; in Versus with hidden hands, only after the device has been passed. */
 function startTurn(banner) {
     duel.veiled = duel.mode === 'versus' && !duel.rules.includes('open');
+    // Opening move of a duel: the time for the on-screen help (once per device).
+    const opening = duel.round === 1 && duel.board.every(c => !c);
     renderDuel();
     if (duel.veiled) {
         showPassScreen(duel.turn === 'p1' ? 1 : 2, () => {
             duel.veiled = false;
             renderDuel();
             if (banner) flashBanner(banner);
+            if (opening) firstDuelGuide();
         });
         return;
     }
     if (banner) flashBanner(banner);
     maybeAiTurn();
+    if (opening) firstDuelGuide();
 }
 
 const playerName = side => {

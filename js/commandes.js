@@ -2,7 +2,7 @@
  * Clavier, pad tactile, manette (y compris navigation des menus), plein écran,
  * version, mode hors ligne et démarrage.
  */
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 
 const currentView = () => VIEWS.find(v => isShown(`view-${v}`)) || 'title';
 const exploring = () => currentView() === 'explore' && !topOverlay();
@@ -161,6 +161,7 @@ function pollGamepadInput() {
     const gp = readPads();
     gpStick = { x: 0, y: 0 };
     if (!gp) { gpPrevBtn = []; return; }
+    if (gp.buttons.some(Boolean) || gp.axes.some(a => Math.abs(a) > 0.5)) noteInput('pad');
     // The common menu reads the pads itself.
     if (Salle.isOpen()) { gpPrevBtn = gp.buttons; return; }
 
@@ -246,8 +247,10 @@ Salle.init({
     },
     onResume: () => {
         document.body.classList.remove('game-paused');
+        restoreGuideScroll();
         if (sfx.ctx && sfx.ctx.state === 'suspended') sfx.ctx.resume();
     },
+    guide: guideSteps,
     onTitle: returnToTitle,
     canTitle: () => document.getElementById('view-title').classList.contains('hidden'),
     onLeave: returnToTitle,
