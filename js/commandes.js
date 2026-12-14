@@ -2,7 +2,7 @@
  * Clavier, pad tactile, manette (y compris navigation des menus), plein écran,
  * version, mode hors ligne et démarrage.
  */
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 
 const currentView = () => VIEWS.find(v => isShown(`view-${v}`)) || 'title';
 const exploring = () => currentView() === 'explore' && !topOverlay();
@@ -212,7 +212,8 @@ function returnToTitle() {
     switchView('title');
 }
 
-const noWindowButPass = () => !topOverlay() || topOverlay() === 'pass-modal';
+/** Start opens the pause menu over any window, except while the opening signatures play (they take the button). */
+const startMayPause = () => !(window.SalleIntro && window.SalleIntro.active());
 
 Salle.init({
     id: 'trias-balambiana',
@@ -257,11 +258,24 @@ Salle.init({
     leaveWarning: 'Cartes, deniers, salles et règles sont sauvegardés. Un duel en cours ne l\'est pas : en solo, le quitter compte comme un abandon (tribut convenu cédé).',
     // Shop and hand selection are screens that Escape leaves, so it does not open the menu there.
     canOpenByKey: () => topOverlay() === 'pass-modal' || (!topOverlay() && !['shop', 'deckprep'].includes(currentView())),
-    canOpenByPad: noWindowButPass,
+    canOpenByPad: startMayPause,
     button: false
 });
 document.getElementById('btn-header-pause').onclick = () => Salle.open();
 document.getElementById('btn-title-pause').onclick = () => Salle.open();
+
+/** With a pad plugged in, the two pause buttons (title and banner) say which pad button opens them. */
+const padHints = ['btn-header-pause', 'btn-title-pause'].map(id => {
+    const hint = document.createElement('span');
+    hint.textContent = ' (Start)';
+    hint.style.display = 'none';
+    document.getElementById(id).appendChild(hint);
+    return hint;
+});
+const markPadHints = () => padHints.forEach(hint => { hint.style.display = readPads() ? 'inline' : 'none'; });
+window.addEventListener('gamepadconnected', markPadHints);
+window.addEventListener('gamepaddisconnected', markPadHints);
+markPadHints();
 document.getElementById('btn-title-portal').onclick = () => Salle.goPortal();
 
 /* ------------------------------------------------------------ DÉMARRAGE */

@@ -40,7 +40,7 @@ Un jeu de cartes à collectionner façon Triple Triad, dans une académie gréco
 | Pause | Échap, bouton Pause | Start | bouton Pause |
 | Plein écran | F | menu pause | bouton |
 
-Les manettes branchées sont toutes lues : à deux, chacun peut prendre la sienne.
+Les manettes branchées sont toutes lues : à deux, chacun peut prendre la sienne, pour les menus comme pour le duel. Au lancement, deux signatures (FloMilio, puis Waitoz) passent d'une touche, d'un clic ou d'un bouton de manette ; `?nointro` dans l'adresse les supprime, et le menu Pause permet de les couper (« Écrans d'ouverture »).
 
 ## Menu pause
 
@@ -88,11 +88,12 @@ js/sprites.js         personnages vus dans les salles
 js/monde.js           exploration et dialogues
 js/duel.js            préparation, moteur de duel, IA, tribut
 js/boutique.js        Mercatus
+js/intro.js           signatures d'ouverture (FloMilio, Waitoz)
 js/socle.js           menu pause commun à la salle de jeux
 js/guide.js           bulles d'aide à l'écran
 js/commandes.js       clavier, manette, tactile, démarrage
 sw.js, manifest.webmanifest, icons/
-outils/               recompilation du CSS
+outils/               recompilation du CSS, contrôle des écrans d'ouverture, des deux manettes et du bouton Pause (`node outils/controle_salle.mjs`)
 ```
 
 ## Mettre à jour
