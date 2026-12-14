@@ -61,11 +61,18 @@ async function open(url, viewport = { width: 1280, height: 800 }, before) {
 }
 /** Plugs or unplugs the two pads (slot 0 and slot 1). */
 const plug = (page, a, b) => page.evaluate(([x, y]) => { window.__present = [x, y]; window.dispatchEvent(new Event('gamepadconnected')); }, [a, b]);
-const press = async (page, pad, button, hold = 110) => {
+/** Waits for n animation frames of the page (a heavy scene can drop to a few frames a second: time is no measure). */
+const frames = (page, n) => page.evaluate((count) => new Promise((resolve) => {
+  let c = 0;
+  const guard = setTimeout(resolve, 5000);
+  (function tick() { if (++c >= count) { clearTimeout(guard); resolve(); } else requestAnimationFrame(tick); })();
+}), n);
+/** Holds a pad button for a few frames, so that the game's own per-frame polling cannot miss it. */
+const press = async (page, pad, button) => {
   await page.evaluate(([p, b]) => { window.__pads[p].buttons[b].pressed = true; }, [pad, button]);
-  await page.waitForTimeout(hold);
+  await frames(page, 4);
   await page.evaluate(([p, b]) => { window.__pads[p].buttons[b].pressed = false; }, [pad, button]);
-  await page.waitForTimeout(110);
+  await frames(page, 4);
 };
 const DIR = { up: 12, down: 13, left: 14, right: 15 };
 const A = 0, START = 9;
@@ -155,7 +162,7 @@ console.log('--- 2. deux manettes dans le menu du titre');
   for (const pad of [0, 1, 0, 1]) {
     for (const d of ['down', 'right', 'up', 'left']) {
       const before = await focus();
-      await press(page, pad, DIR[d], 90);
+      await press(page, pad, DIR[d]);
       const after = await focus();
       trail.push(after);
       if (after !== before) { changedBy[pad]++; break; }
@@ -166,7 +173,7 @@ console.log('--- 2. deux manettes dans le menu du titre');
   let step = 0;
   for (const d of ['down', 'up', 'right', 'left', 'down', 'right']) {
     for (let n = 0; n < 12 && !reached; n++) {
-      await press(page, step % 2, DIR[d], 90);
+      await press(page, step % 2, DIR[d]);
       step++;
       reached = (await focus()) === cfg.target;
     }
@@ -175,7 +182,7 @@ console.log('--- 2. deux manettes dans le menu du titre');
   check('la cible « ' + cfg.target + ' » est atteignable à la croix', reached);
   if (reached) {
     // Validate with pad 2 when the walk ended on an odd step, with pad 1 otherwise: both must work.
-    await press(page, 1, A, 140);
+    await press(page, 1, A);
     await page.waitForTimeout(500);
     check('A de la manette 2 valide : ' + cfg.targetEffectLabel, await page.evaluate(cfg.targetEffect));
   }
@@ -217,10 +224,10 @@ for (const state of cfg.states) {
   }
   await plug(page, true, true);
   await page.waitForTimeout(300);
-  await press(page, 1, START, 140);
+  await press(page, 1, START);
   await page.waitForTimeout(400);
   check(state.name + ' : Start (manette 2) ouvre le menu Pause', await salleOpen(page));
-  await press(page, 0, START, 140);
+  await press(page, 0, START);
   await page.waitForTimeout(400);
   check(state.name + ' : Start (manette 1) le referme', !(await salleOpen(page)));
   if (state.extra) await state.extra(page, { check, press, plug, salleOpen, START, A, DIR });

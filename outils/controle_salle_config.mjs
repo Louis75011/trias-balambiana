@@ -2,7 +2,7 @@
 export default {
   url: '/',
   storage: { 'salle_guide_trias-balambiana': JSON.stringify({ exploration: 1, duel: 1, versus: 1 }) },
-  ready: (page) => page.waitForFunction(() => typeof Salle !== 'undefined' && document.getElementById('view-title') && !document.getElementById('view-title').classList.contains('hidden'), null, { timeout: 8000 }).then(() => true).catch(() => false),
+  ready: (page) => page.waitForFunction(() => typeof Salle !== 'undefined' && /^v\d/.test(document.getElementById('app-version').textContent) && document.getElementById('view-title') && !document.getElementById('view-title').classList.contains('hidden'), null, { timeout: 8000 }).then(() => true).catch(() => false),
   // Identifier of the element the pad cursor stands on.
   focusId: () => { const el = document.querySelector('.pad-focus'); return el ? (el.id || el.textContent.trim().slice(0, 20)) : ''; },
   target: 'btn-start-new',
@@ -30,10 +30,10 @@ export default {
         await page.evaluate(() => document.getElementById('btn-open-rules').click());
         await page.waitForTimeout(400);
         await t.plug(page, true, true);
-        await t.press(page, 0, t.START, 140);
+        await t.press(page, 0, t.START);
         await page.waitForTimeout(400);
         t.check('exploration, fenêtre des règles ouverte : Start ouvre quand même le menu Pause', await t.salleOpen(page));
-        await t.press(page, 0, t.START, 140);
+        await t.press(page, 0, t.START);
         await page.waitForTimeout(300);
       }
     }
