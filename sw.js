@@ -1,7 +1,7 @@
 /* Réseau d'abord, cache en secours : la dernière version en ligne gagne toujours. */
-const VERSION = 'trias-1.4.0';
+const VERSION = 'trias-1.5.0';
 const FILES = [
-    './', 'index.html', 'css/tailwind.css', 'manifest.webmanifest', 'icons/icon.svg',
+    './', 'index.html', 'css/tailwind.css', 'polices/polices.css', 'polices/cinzel-600.woff2', 'polices/cinzel-700.woff2', 'polices/cinzel-900.woff2', 'polices/inter-400.woff2', 'polices/inter-500.woff2', 'polices/inter-600.woff2', 'polices/inter-700.woff2', 'polices/inter-800.woff2', 'polices/jetbrains-mono-600.woff2', 'polices/jetbrains-mono-800.woff2', 'manifest.webmanifest', 'icons/icon.svg',
     'js/intro.js', 'js/socle.js', 'js/donnees.js', 'js/illustrations.js', 'js/sprites.js', 'js/monde.js', 'js/duel.js', 'js/boutique.js', 'js/guide.js', 'js/commandes.js'
 ];
 

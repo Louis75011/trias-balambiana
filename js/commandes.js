@@ -2,7 +2,7 @@
  * Clavier, pad tactile, manette (y compris navigation des menus), plein écran,
  * version, mode hors ligne et démarrage.
  */
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 
 const currentView = () => VIEWS.find(v => isShown(`view-${v}`)) || 'title';
 const exploring = () => currentView() === 'explore' && !topOverlay();

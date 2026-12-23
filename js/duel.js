@@ -611,6 +611,7 @@ function finishDuel(s1, s2) {
         if (opened.length) lines.push(`<p class="text-xs font-extrabold text-sky-900 mt-3">🔓 Nouveau passage : ${opened.map(z => ZONES[z].name).join(', ')}</p>`);
         if (firstWin && npc.id === 'npc_ultimecia') lines.push('<p class="text-sm font-roman font-black text-purple-900 mt-2">Le temps reprend son cours. Le parcours est accompli, Maître du Trias ! La Statio Selenes vous attend en épilogue.</p>');
         if (firstWin && npc.id === 'npc_adela') lines.push('<p class="text-sm font-roman font-black text-purple-900 mt-2">La tyrane est de nouveau scellée. Épilogue terminé : Scaurus entre dans la légende.</p>');
+        if (firstWin && npc.id === 'npc_adela') setTimeout(() => Salle.guide(RECIT_FIN), 1500);
 
         ensureMinimumCards();
         persistGameSave(false);

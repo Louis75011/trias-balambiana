@@ -1,7 +1,7 @@
 /* Trias Balambiana: game-specific part of controle_salle.mjs. */
 export default {
   url: '/',
-  storage: { 'salle_guide_trias-balambiana': JSON.stringify({ exploration: 1, duel: 1, versus: 1 }) },
+  storage: { 'salle_guide_trias-balambiana': JSON.stringify({ recit: 1, exploration: 1, duel: 1, versus: 1 }) },
   ready: (page) => page.waitForFunction(() => typeof Salle !== 'undefined' && /^v\d/.test(document.getElementById('app-version').textContent) && document.getElementById('view-title') && !document.getElementById('view-title').classList.contains('hidden'), null, { timeout: 8000 }).then(() => true).catch(() => false),
   // Identifier of the element the pad cursor stands on.
   focusId: () => { const el = document.querySelector('.pad-focus'); return el ? (el.id || el.textContent.trim().slice(0, 20)) : ''; },

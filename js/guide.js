@@ -179,7 +179,16 @@ function guideSteps() {
 }
 
 /* ------------------------------------------------------------ TRIGGERS */
-const firstExploreGuide = () => Salle.firstGuide('exploration', exploreSteps());
+const RECIT_INTRO = [
+    { title: 'L\u2019Académie des cartes', text: 'Au Jardin de Balamb, on règle les querelles au Trias : neuf cases, dix cartes, et l\u2019honneur pour enjeu. Vous arrivez avec un jeu modeste et beaucoup d\u2019audace.' },
+    { title: 'Le temps se dérègle', text: 'De salle en salle, les maîtres parlent d\u2019une magicienne qui veut figer les heures. Elle ne redoute qu\u2019une chose : perdre aux cartes.' },
+    { title: 'L\u2019abbé Benoît, joueur à ses heures', text: '« Je ne parie jamais, sauf des noix. Jouez franc, et rendez ce que vous gagnez en trop. »\n\nTempus fugit, virtus manet.', ok: 'Entrer à l\u2019Académie' }
+];
+const RECIT_FIN = [
+    { title: 'La dernière carte', text: 'La tyrane est scellée et les horloges de l\u2019Académie repartent toutes à la même heure, ce qui n\u2019était jamais arrivé.' },
+    { title: 'Tempus fugit, virtus manet', text: '« Le temps fuit, la vertu demeure. »\nL\u2019abbé Benoît vous rend vos noix : il a perdu, et il en est ravi. Votre nom rejoint ceux des maîtres du Trias.', ok: 'Fermer le livre' }
+];
+const firstExploreGuide = () => Salle.firstGuide('recit', RECIT_INTRO).then(() => Salle.firstGuide('exploration', exploreSteps()));
 const firstDuelGuide = () => Salle.firstGuide(duel.mode === 'solo' ? 'duel' : 'versus', duelSteps());
 
 document.getElementById('btn-title-guide').onclick = () => {

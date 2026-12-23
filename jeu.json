@@ -1,0 +1,17 @@
+{
+  "depot": "trias-balambiana",
+  "titre": "Trias Balambiana",
+  "simili": "Simili de Triple Triad, le jeu de cartes de Final Fantasy VIII",
+  "url": "https://trias-balambiana.vercel.app",
+  "version": "1.5.0",
+  "versionDans": [
+    "js/commandes.js",
+    "sw.js"
+  ],
+  "communs": [
+    "js/socle.js",
+    "js/intro.js"
+  ],
+  "compilation": false,
+  "devise": "Tempus fugit, virtus manet"
+}
